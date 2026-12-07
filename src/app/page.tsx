@@ -1,26 +1,29 @@
 import { Reveals } from "@/components/motion/Reveals";
-import { Hero } from "@/components/sections/Hero";
-import { Intro } from "@/components/sections/Intro";
-import { Work } from "@/components/sections/Work";
-import { Showcase } from "@/components/sections/Showcase";
-import { About } from "@/components/sections/About";
-import { Process } from "@/components/sections/Process";
-import { Services } from "@/components/sections/Services";
-import { Brief } from "@/components/sections/Brief";
-import { Contact } from "@/components/sections/Contact";
+import { Hero } from "@/components/home/Hero";
+import { Manifesto } from "@/components/home/Manifesto";
+import { ServicesReel } from "@/components/home/ServicesReel";
+import { MoodComposer } from "@/components/home/MoodComposer";
+import { QuoteScene } from "@/components/home/QuoteScene";
+import { Founder } from "@/components/home/Founder";
+import { FeaturedProjects } from "@/components/home/FeaturedProjects";
+import { OnlinePreview } from "@/components/home/OnlinePreview";
+import { ProcessPreview } from "@/components/home/ProcessPreview";
+import { ClosingCta } from "@/components/home/ClosingCta";
 
-export default function Home() {
+export default function HomePage() {
   return (
     <Reveals>
       <Hero />
-      <Intro />
-      <Work />
-      <Showcase />
-      <About />
-      <Process />
-      <Services />
-      <Brief />
-      <Contact />
+      <Manifesto />
+      <ServicesReel />
+      <MoodComposer />
+      <QuoteScene />
+      <Founder />
+      <FeaturedProjects />
+      <OnlinePreview />
+      <div className="pt-28 md:pt-44" />
+      <ProcessPreview />
+      <ClosingCta />
     </Reveals>
   );
 }

@@ -1,107 +1,85 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------
-   Mithi Atelier — design tokens
-   Palette "Tobacco and olive", type "Young Serif / Source Serif 4".
-   Everything downstream references these tokens.
-   ------------------------------------------------------------------ */
+/* ==================================================================
+   S.V. MITHI ATELIER — "Blueprint to Home"
+   Ivory paper, espresso ink. Drawings are drawn in fine espresso lines,
+   then give way to the photographed room.
+   ================================================================== */
 :root {
-  /* colour roles */
-  --bg: #472913;
-  --surface: #55321a;
-  --ink: #e4e0cf;
-  --muted: #c2ae93;
-  --accent: #525e1b;
-  --accent-hover: #5f6c21;
-  --accent-ink: #e4e0cf;
-  --field-1: #c79a3e;
-  --field-1-ink: #2b170a;
-  --field-2: #525e1b;
-  --field-2-ink: #e4e0cf;
+  --ivory: #f1ede5;
+  --espresso: #493b30;
+  --taupe: #796b5d;
+  --taupe-ink: #6e6154;
+  --stone: #c9bdae;
+  --white: #ffffff;
+  --espresso-deep: #3a2f26; /* espresso, one step deeper, for full-bleed fields */
+  --line: rgb(73 59 48 / 0.22); /* a drawing line at rest */
 
-  /* type steps — five sizes on the whole site */
-  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-body: clamp(1.0625rem, 1.02rem + 0.25vw, 1.25rem);
-  --step-lead: clamp(1.25rem, 1.05rem + 0.9vw, 2rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4.25rem);
-  --step-display: clamp(4.5rem, 1rem + 15vw, 8rem);
+  --m: clamp(20px, 5vw, 80px); /* page margin */
+  --g: clamp(14px, 1.6vw, 28px); /* gutter */
 
-  /* frame: one pair of outer margins, one gutter, 12 columns */
-  --m: clamp(20px, 6vw, 96px);
-  --g: clamp(12px, 1.4vw, 24px);
-
-  /* motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
-  --t-press: 140ms;
-  --t-hover: 180ms;
-  --t-ui: 240ms;
-  --t-reveal: 800ms;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --step-display: clamp(4.5rem, 8.3vw, 8rem);
-  }
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-ink: var(--accent-ink);
-  --color-field-1: var(--field-1);
-  --color-field-1-ink: var(--field-1-ink);
-  --color-field-2: var(--field-2);
-  --color-field-2-ink: var(--field-2-ink);
+  --color-ivory: var(--ivory);
+  --color-espresso: var(--espresso);
+  --color-espresso-deep: var(--espresso-deep);
+  --color-taupe: var(--taupe-ink); /* brand taupe, one step deeper so small text passes WCAG AA */
+  --color-taupe-brand: var(--taupe);
+  --color-stone: var(--stone);
+  --color-white: var(--white);
+  --color-line: var(--line);
 
-  --font-display: var(--font-young-serif), Georgia, serif;
-  --font-sans: var(--font-source-serif), Georgia, serif;
-  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
 
-  --text-small: var(--step-small);
-  --text-body: var(--step-body);
-  --text-lead: var(--step-lead);
-  --text-head: var(--step-head);
-  --text-display: var(--step-display);
+  --text-label: 0.75rem;
+  --text-label--letter-spacing: 0.22em;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-body--line-height: 1.7;
+  --text-lead: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+  --text-lead--line-height: 1.3;
+  --text-h3: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  --text-h3--line-height: 1.1;
+  --text-h2: clamp(2.6rem, 1.6rem + 3.8vw, 5.25rem);
+  --text-h2--line-height: 1;
+  --text-display: clamp(3.2rem, 0.9rem + 6.6vw, 8.25rem);
+  --text-display--line-height: 0.92;
 
   --ease-out: var(--ease-out);
   --ease-expo: var(--ease-expo);
   --ease-in-out: var(--ease-in-out);
 }
 
-/* ------------------------------------------------------------------
-   Base
-   ------------------------------------------------------------------ */
+@layer base {
 html {
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--ivory);
+  color: var(--espresso);
   -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
 }
 
 body {
-  font-family: var(--font-source-serif), Georgia, serif;
-  font-size: var(--step-body);
-  line-height: 1.55;
-  background: var(--bg);
-  color: var(--ink);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  background: var(--ivory);
+  color: var(--espresso);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3,
-.display {
-  font-family: var(--font-young-serif), Georgia, serif;
+.serif {
+  font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.98;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -110,17 +88,250 @@ p {
 }
 
 ::selection {
-  background: var(--field-1);
-  color: var(--field-1-ink);
+  background: var(--espresso);
+  color: var(--ivory);
 }
 
 :focus-visible {
-  outline: 2px solid var(--field-1);
-  outline-offset: 3px;
+  outline: 1.5px solid currentColor;
+  outline-offset: 4px;
 }
 
 img {
   display: block;
+}
+
+} /* end base */
+
+/* Custom classes sit in the components layer so Tailwind utilities can override them. */
+@layer components {
+/* ------------------------------------------------------------------ */
+/* Layout helpers                                                      */
+/* ------------------------------------------------------------------ */
+.frame {
+  padding-inline: var(--m);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+}
+
+/* Small letter-spaced label — the atelier's drawing-sheet annotation */
+.label {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons & links                                                     */
+/* ------------------------------------------------------------------ */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 450ms var(--ease-out), transform 140ms var(--ease-out), border-color 300ms ease;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transform: translateY(101%);
+  transition: transform 550ms var(--ease-expo);
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: translateY(0);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn .btn-arrow {
+  transition: transform 450ms var(--ease-out);
+}
+.btn:hover .btn-arrow {
+  transform: translateX(5px);
+}
+
+.btn-solid {
+  background: var(--espresso);
+  color: var(--ivory);
+}
+.btn-solid::before {
+  background: var(--taupe);
+}
+.btn-line {
+  border: 1px solid currentColor;
+  color: var(--espresso);
+}
+.btn-line::before {
+  background: var(--espresso);
+}
+.btn-line:hover,
+.btn-line:focus-visible {
+  color: var(--ivory);
+}
+.btn-ivory {
+  background: var(--ivory);
+  color: var(--espresso);
+}
+.btn-ivory::before {
+  background: var(--white);
+}
+.btn-line-ivory {
+  border: 1px solid rgb(241 237 229 / 0.6);
+  color: var(--ivory);
+}
+.btn-line-ivory::before {
+  background: var(--ivory);
+}
+.btn-line-ivory:hover,
+.btn-line-ivory:focus-visible {
+  color: var(--espresso);
+}
+
+/* Underline that draws in */
+.u-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 500ms var(--ease-expo);
+}
+.u-link:hover,
+.u-link:focus-visible,
+.u-link[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* Text link with an always-visible line */
+.text-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 200ms ease;
+}
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------------ */
+/* Drawings                                                            */
+/* ------------------------------------------------------------------ */
+.drawing {
+  overflow: visible;
+}
+.drawing .ln {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drawing .ln-wall {
+  stroke-width: 2.2;
+}
+/* plan walls: solid, square-ended strokes */
+.drawing .ln-solid {
+  stroke-width: 6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.drawing .ln-part {
+  stroke-width: 3.5;
+  stroke-linecap: square;
+}
+.drawing .ln-fine {
+  stroke-width: 0.8;
+  opacity: 0.75;
+}
+.drawing .ln-dim {
+  stroke-width: 0.7;
+  opacity: 0.6;
+}
+.drawing text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Fine paper grid behind drawings */
+.paper-grid {
+  background-image:
+    linear-gradient(rgb(73 59 48 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(73 59 48 / 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+} /* end components */
+
+/* ------------------------------------------------------------------ */
+/* Load sequence (CSS only, so the first frame is painted)            */
+/* ------------------------------------------------------------------ */
+.mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.mask > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-rise > span {
+    animation: rise 1100ms var(--ease-expo) both;
+    animation-delay: calc(var(--pre, 0ms) + 150ms + var(--i, 0) * 120ms);
+  }
+  .load-fade {
+    animation: fade-up 900ms var(--ease-out) both;
+    animation-delay: calc(var(--pre, 0ms) + var(--d, 600ms));
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(108%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Photograph treatment: one warm, soft grade for every demo picture */
+.photo-grade img {
+  filter: saturate(0.82) sepia(0.08) contrast(0.98);
 }
 
 /* Lenis */
@@ -135,243 +346,311 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* ------------------------------------------------------------------
-   Grid helpers: 12 columns inside the page margins.
-   --col resolves against the element's containing block.
-   ------------------------------------------------------------------ */
-.frame {
-  padding-inline: var(--m);
-}
-
-.grid-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--g);
-}
-
-/* ------------------------------------------------------------------
-   Links & buttons
-   ------------------------------------------------------------------ */
-.link {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color var(--t-hover) ease, color var(--t-hover) ease;
-}
-.link:hover {
-  text-decoration-color: currentColor;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.95em 1.5em;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: var(--step-small);
-  line-height: 1;
-  font-weight: 600;
-  border-radius: 0;
-  transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
-}
-.btn:hover {
-  background: var(--accent-hover);
-}
-.btn:active {
-  transform: scale(0.97);
-}
-.btn .arrow {
-  transition: transform var(--t-ui) var(--ease-out);
-}
-.btn:hover .arrow {
-  transform: translateX(4px);
-}
-
-/* ------------------------------------------------------------------
-   Signature move: masked headline. Pure CSS so it is painted on the
-   first frame and needs no script; settled by ~1.2s.
-   ------------------------------------------------------------------ */
-.mask-line {
-  display: block;
-  overflow: clip;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.mask-line > span {
-  display: block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mask-line > span {
-    animation: line-rise 900ms var(--ease-expo) both;
-    animation-delay: calc(120ms + var(--i, 0) * 110ms);
-  }
-  .load-fade {
-    animation: fade-up 700ms var(--ease-out) both;
-    animation-delay: var(--d, 420ms);
-  }
-  .load-picture {
-    animation: picture-open 1200ms var(--ease-in-out) both;
-    animation-delay: var(--d, 80ms);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }
 
-@keyframes line-rise {
-  from {
-    transform: translateY(105%);
-  }
+/* ------------------------------------------------------------------ */
+/* Blueprint frame: drawing first, then the room                       */
+/* With JS, the load-mode frame starts as an empty sheet; a CSS        */
+/* fallback reveals everything if the script never runs.               */
+/* ------------------------------------------------------------------ */
+.js .bp-load .ln,
+.js .bp-load .txt {
+  visibility: hidden;
+  animation: bp-fallback-show 0s 4s forwards;
+}
+.js .bp-load .bp-photo {
+  clip-path: inset(100% 0 0 0);
+  animation: bp-fallback-photo 0s 4.5s forwards;
+}
+@keyframes bp-fallback-show {
   to {
-    transform: translateY(0);
+    visibility: visible;
   }
 }
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes picture-open {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
+@keyframes bp-fallback-photo {
   to {
     clip-path: inset(0 0 0 0);
   }
 }
-
-/* Photographs: square corners, warm treatment so placeholders sit in the palette */
-.photo {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
-}
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Showcase band: hover widens a panel */
-.band-panel {
-  transition: flex-grow 500ms var(--ease-in-out);
-}
-@media (hover: hover) and (min-width: 768px) {
-  .band:hover .band-panel {
-    flex-grow: 2 !important;
-  }
-  .band:hover .band-panel:hover {
-    flex-grow: 6 !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .band-panel {
-    transition: none;
+  .js .bp-load .ln,
+  .js .bp-load .txt {
+    visibility: visible;
+    animation: none;
   }
-  html {
-    scroll-behavior: auto;
+  .js .bp-load .bp-photo {
+    clip-path: none;
+    animation: none;
   }
 }
 
-/* Navigation links: an underline that draws in from the left */
-.nav-link {
-  position: relative;
-  display: inline-block;
-  padding-block: 0.4em;
-}
-.nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.15em;
-  height: 1px; /* taste-skill-ignore: hover underline on a link */
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 400ms var(--ease-out);
-}
-.nav-link:hover::after,
-.nav-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* ------------------------------------------------------------------
-   Hero — stepped title, two photographs
-   ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Hero: a carved stone screen in an arch, opening onto the room       */
+/* ------------------------------------------------------------------ */
 .hero {
-  --col: calc((100% - 2 * var(--m) - 11 * var(--g)) / 12);
-  position: relative;
-  padding: 6rem var(--m) 4rem;
+  height: 100svh;
+  --clip: inset(11% 5% 50% 5% round 45vw 45vw 0vw 0vw);
+  --clip-hidden: inset(50% 5% 50% 5% round 45vw 45vw 0vw 0vw);
 }
-.hero-small {
-  width: 46%;
-  margin-left: auto;
-}
-.hero-title {
-  margin-top: 1.5rem;
-  font-size: 15vw;
-  line-height: 0.98;
-}
-.hero-line-2 {
-  padding-left: 22vw;
-}
-.hero-tall {
-  width: 72%;
-  margin-top: 1.5rem;
-}
-.hero-copy {
-  margin-top: 2rem;
-}
-
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .hero {
-    height: 100svh;
-    min-height: 680px;
-    max-height: 1100px;
-    padding: 0;
-    overflow: hidden;
+    --clip: inset(15% 6% 9% 54% round 20vw 20vw 0vw 0vw);
+    --clip-hidden: inset(91% 6% 9% 54% round 20vw 20vw 0vw 0vw);
   }
-  .hero > * {
-    position: absolute;
-    margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero {
+    height: 230svh;
   }
-  .hero-small {
-    left: calc(var(--m) + 9 * (var(--col) + var(--g)));
-    width: calc(3 * var(--col) + 2 * var(--g));
-    top: 10%;
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .js .hero {
+    height: 260svh;
   }
-  .hero-title {
-    inset-inline: 0;
-    top: calc(44% - 0.86 * var(--step-display));
-    font-size: var(--step-display);
+}
+.hero-window {
+  clip-path: var(--clip);
+}
+.jaali {
+  mask-size: calc(var(--s, 8) * 1vw) calc(var(--s, 8) * 1vw);
+  -webkit-mask-size: calc(var(--s, 8) * 1vw) calc(var(--s, 8) * 1vw);
+  mask-position: 50% 50%;
+  -webkit-mask-position: 50% 50%;
+  mask-repeat: repeat;
+  -webkit-mask-repeat: repeat;
+}
+.hero-stone {
+  --s: 20;
+}
+@media (min-width: 1024px) {
+  .hero-stone {
+    --s: 8;
   }
-  .hero-line-1 {
-    padding-left: calc(var(--m) + 1 * (var(--col) + var(--g)));
+}
+.hero-shade,
+.hero-after > * {
+  opacity: 0;
+}
+/* ---- The hero arch: one even frame ------------------------------------
+   A single plaster band of the same width all round, the foot included.
+   It sits behind the opening, so the widening window covers it on scroll. */
+.hero {
+  /* the arch opening, matching --clip */
+  --t: 11%;
+  --rs: 5%;
+  --bt: 50%;
+  --l: 5%;
+  --rad: 45vw;
+  --frame: 9px;
+}
+@media (min-width: 1024px) {
+  .hero {
+    --t: 15%;
+    --rs: 6%;
+    --bt: 9%;
+    --l: 54%;
+    --rad: 20vw;
+    --frame: clamp(14px, 1.15vw, 20px);
   }
-  .hero-line-2 {
-    padding-left: calc(var(--m) + 5 * (var(--col) + var(--g)));
-  }
-  .hero-tall {
-    left: calc(var(--m) + 1 * (var(--col) + var(--g)));
-    width: calc(4 * var(--col) + 3 * var(--g));
-    top: calc(44% + 0.3 * var(--step-display));
-  }
+}
+.hero-surround > *,
+.hero-frame > * {
+  position: absolute;
+}
+.arch-frame {
+  top: calc(var(--t) - var(--frame));
+  left: calc(var(--l) - var(--frame));
+  right: calc(var(--rs) - var(--frame));
+  bottom: calc(var(--bt) - var(--frame));
+  border-radius: calc(var(--rad) + var(--frame)) calc(var(--rad) + var(--frame)) 0 0;
+  background: linear-gradient(160deg, #e3d9c9, #d3c6b1);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.55),
+    inset -1px -1px 0 rgb(58 47 38 / 0.12),
+    0 28px 48px -28px rgb(58 47 38 / 0.35);
+}
+@media (max-width: 1023.98px) {
   .hero-copy {
-    left: calc(var(--m) + 5 * (var(--col) + var(--g)));
-    width: calc(6 * var(--col) + 5 * var(--g));
-    top: calc(44% + 1.3 * var(--step-display));
+    bottom: 4.5svh;
+  }
+}
+.arch-edge {
+  top: var(--t);
+  left: var(--l);
+  right: var(--rs);
+  bottom: var(--bt);
+  border-radius: var(--rad) var(--rad) 0 0;
+  box-shadow:
+    inset 0 0 0 1px rgb(40 28 18 / 0.16),
+    inset 0 10px 22px -12px rgb(40 28 18 / 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-window {
+    animation: arch-rise 1.6s var(--ease-expo) calc(var(--pre, 0ms) + 250ms) backwards;
+  }
+  .hero-frame {
+    animation: fade-up 1.2s var(--ease-out) calc(var(--pre, 0ms) + 700ms) backwards;
+  }
+}
+@keyframes arch-rise {
+  from {
+    clip-path: var(--clip-hidden);
   }
 }
 
-/* Neutral scrim under text set on a photograph */
-.scrim {
-  background: linear-gradient(rgb(20 12 6 / 0.55), rgb(20 12 6 / 0)); /* taste-skill-ignore: scrim under text on a photo */
+/* ------------------------------------------------------------------ */
+/* Compose a Mood                                                      */
+/* ------------------------------------------------------------------ */
+.mood-wall * {
+  transition:
+    fill 900ms var(--ease-out),
+    stroke 900ms var(--ease-out);
 }
+.mood-wall .mw-ln {
+  fill: none;
+  stroke: rgb(58 44 32 / 0.45);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.mood-wall .mw-fine {
+  stroke-width: 0.7;
+}
+.mood-wall .mw-light {
+  stroke: rgb(255 255 255 / 0.5);
+}
+.mood-wall .mw-shade {
+  fill: rgb(42 29 18 / 0.1);
+}
+.mood-wall .mw-metal {
+  stroke: var(--metal);
+  stroke-width: 2.6;
+}
+.mood-wall .mw-leg {
+  stroke: var(--wood);
+  stroke-width: 4;
+  stroke-linecap: butt;
+}
+.mood-wall .mw-branch {
+  stroke: var(--wood);
+  stroke-width: 1.1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Marquee                                                             */
+/* ------------------------------------------------------------------ */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--dur, 38s) linear infinite;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* First-visit intro: a jaali star draws, the count runs, the sheet    */
+/* lifts. Pure CSS; shown only when the head script adds .preloading.  */
+/* ------------------------------------------------------------------ */
+@property --n {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+.preloader {
+  display: none;
+}
+html.preloading {
+  --pre: 1900ms;
+}
+html.preloading .preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ivory);
+  color: var(--espresso);
+  animation: pre-lift 900ms var(--ease-in-out) 1700ms forwards;
+}
+.preloader .pre-star path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pre-draw 1500ms var(--ease-in-out) 100ms forwards;
+}
+.preloader .pre-count {
+  animation: pre-count 1500ms var(--ease-in-out) 100ms forwards;
+  counter-reset: n var(--n);
+}
+.preloader .pre-count::after {
+  content: counter(n);
+}
+.preloader .pre-word {
+  animation: fade-up 900ms var(--ease-out) 400ms both;
+}
+@keyframes pre-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pre-count {
+  to {
+    --n: 100;
+  }
+}
+@keyframes pre-lift {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+
+/* The closing star turns very slowly */
+@media (prefers-reduced-motion: no-preference) {
+  .star-spin {
+    animation: star-spin 90s linear infinite;
+  }
+}
+@keyframes star-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* An inner-page arch rises on load */
+@media (prefers-reduced-motion: no-preference) {
+  .arch-rise {
+    animation: arch-up 1.4s var(--ease-expo) calc(var(--pre, 0ms) + 200ms) backwards;
+  }
+}
+@keyframes arch-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* The page lifts away to reveal the footer, only where the whole footer fits on screen */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .footer-reveal {
+    position: sticky;
+    bottom: 0;
+    z-index: 0;
+  }
+}
+

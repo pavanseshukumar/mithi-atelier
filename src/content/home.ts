@@ -1,0 +1,65 @@
+import { images } from "./images";
+
+export const home = {
+  hero: {
+    heading: ["Where Stories", "Become Spaces."],
+    text: "Thoughtfully designed interiors that reflect your personality, celebrate your story and make everyday living feel extraordinary.",
+    primary: { label: "Start Your Project", href: "/start-your-project" },
+    secondary: { label: "Explore Our Work", href: "/portfolio" },
+    picture: images.livingLakeView,
+  },
+  intro: {
+    heading: "More Than Spaces. A Reflection of You.",
+    paragraphs: [
+      "At S.V. MITHI ATELIER, we believe that a home is more than walls, furniture and finishes. It is a reflection of the people who inhabit it — their memories, personalities, traditions and aspirations.",
+      "Through thoughtful space planning, carefully curated materials and meaningful design, we create interiors that bring together beauty, functionality and individuality.",
+      "Every home has a story. Our purpose is to help yours take shape.",
+    ],
+    cta: { label: "Discover Our Philosophy", href: "/about" },
+  },
+  projects: {
+    heading: "Featured Projects",
+    emptyNote: "Case studies are being prepared and will be published here soon.",
+  },
+  services: {
+    heading: "Our Services",
+    cta: { label: "Explore Our Services", href: "/services" },
+  },
+  founder: {
+    heading: "The Mind Behind Mithi",
+    paragraphs: [
+      "Founded by Maidhili Medidi, S.V. MITHI ATELIER brings together technical precision, creative expression and a deep understanding of people.",
+      "With a background in Civil Engineering, a Master's in Interior Design and professional experience in residential interiors, Maidhili creates spaces inspired by individual stories, cultures and everyday living.",
+      "Her vision is simple: to design spaces that are not only beautiful but truly feel like home.",
+    ],
+    cta: { label: "Meet the Founder", href: "/about#founder" },
+    /** Upload the real portrait in Phase 2; until then a drawn frame is shown, never a stock photo. */
+    portrait: null as null | { src: string; alt: string; width: number; height: number },
+  },
+  online: {
+    heading: "Thoughtful Design, Wherever You Call Home.",
+    text: "Mithi Online brings personalised interior design to homes across India — through virtual consultations and collaborative design sessions.",
+    highlights: [
+      "Personalised consultations",
+      "Collaborative design development",
+      "2D layouts",
+      "3D visualisations",
+      "Material recommendations",
+    ],
+    cta: { label: "Discover Mithi Online", href: "/mithi-online" },
+    pictures: [
+      images.apartmentCorner,
+      images.sofaSideTable,
+    ],
+  },
+  quote: {
+    house: "Civil Engineering taught me how to build a house.",
+    home: "Interior Design taught me how to make it a home.",
+    picture: images.livingModern,
+  },
+  cta: {
+    heading: "Every Home Begins with a Story.",
+    text: "Tell us about your space, your aspirations and the way you imagine living. Together, we can create something uniquely yours.",
+    button: { label: "Let's Design Your Home", href: "/start-your-project" },
+  },
+};

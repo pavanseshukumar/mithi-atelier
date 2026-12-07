@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { contactSchema } from "@/lib/enquiry-schema";
+import { cn } from "@/lib/cn";
+import { Field, Honeypot, inputClass } from "./fields";
+
+type Errors = Partial<Record<"name" | "email" | "message" | "consent", string>>;
+
+export function ContactForm() {
+  const [v, setV] = useState({ name: "", email: "", message: "" });
+  const [consent, setConsent] = useState(false);
+  const [honey, setHoney] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<{ kind: "idle" | "sending" | "done" | "error"; message?: string }>({ kind: "idle" });
+  const idRef = useRef<string | null>(null);
+  /** Made on first send and reused on retries, so the server can drop duplicates. */
+  const submissionKey = () => (idRef.current ??= crypto.randomUUID());
+
+  const set = (k: keyof typeof v, val: string) => {
+    setV((s) => ({ ...s, [k]: val }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = { ...v, consent, submissionId: submissionKey(), website: honey };
+    const r = contactSchema.safeParse(payload);
+    if (!r.success) {
+      const next: Errors = {};
+      for (const i of r.error.issues) {
+        const k = i.path[0] as keyof Errors;
+        if (k && !next[k]) next[k] = i.message;
+      }
+      setErrors(next);
+      return;
+    }
+    setStatus({ kind: "sending" });
+    try {
+      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+      const json = await res.json().catch(() => ({}));
+      setStatus(res.ok ? { kind: "done" } : { kind: "error", message: json.message ?? "Something went wrong. Please try again." });
+    } catch {
+      setStatus({ kind: "error", message: "We couldn't reach the studio. Please check your connection and try again." });
+    }
+  };
+
+  if (status.kind === "done") {
+    return (
+      <div role="status" className="py-6">
+        <p className="serif text-[2rem] leading-tight">Thank you, {v.name.split(" ")[0]}.</p>
+        <p className="mt-4 max-w-[48ch]">Your message has reached the atelier. We will reply by email.</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="relative grid gap-8">
+      <Honeypot value={honey} onChange={setHoney} />
+      <Field id="c-name" label="Your name" error={errors.name}>
+        <input id="c-name" autoComplete="name" className={inputClass} value={v.name} onChange={(e) => set("name", e.target.value)} aria-invalid={!!errors.name} />
+      </Field>
+      <Field id="c-email" label="Email address" error={errors.email}>
+        <input id="c-email" type="email" autoComplete="email" className={inputClass} value={v.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!errors.email} />
+      </Field>
+      <Field id="c-message" label="Your message" error={errors.message}>
+        <textarea id="c-message" rows={5} className={cn(inputClass, "resize-y")} value={v.message} onChange={(e) => set("message", e.target.value)} aria-invalid={!!errors.message} />
+      </Field>
+      <div>
+        <label className="flex cursor-pointer items-start gap-4">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.target.checked);
+              setErrors((er) => ({ ...er, consent: undefined }));
+            }}
+            className="mt-1 size-5 shrink-0 accent-[var(--espresso)]"
+            aria-invalid={!!errors.consent}
+          />
+          <span className="text-small">
+            I agree that S.V. MITHI ATELIER may use these details to reply to me, as described in the{" "}
+            <Link href="/privacy" className="text-link">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
+        {errors.consent && (
+          <p role="alert" className="mt-2 text-small text-[#8a3324]">
+            {errors.consent}
+          </p>
+        )}
+      </div>
+      {status.kind === "error" && (
+        <p role="alert" className="border-l-2 border-[#8a3324] bg-white/70 p-4 text-small">
+          {status.message}
+        </p>
+      )}
+      <div>
+        <button type="submit" className="btn btn-solid" disabled={status.kind === "sending"}>
+          <span>{status.kind === "sending" ? "Sending…" : "Send Message"}</span>
+        </button>
+      </div>
+    </form>
+  );
+}

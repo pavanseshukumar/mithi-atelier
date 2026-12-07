@@ -9,10 +9,7 @@ function ScrollTriggerSync() {
   return null;
 }
 
-/**
- * Weighted scrolling for mouse and trackpad only. Off for touch devices and
- * for visitors who prefer reduced motion — they get native scrolling.
- */
+/** Weighted scrolling for mouse and trackpad. Native scrolling on touch and for reduced motion. */
 export function SmoothScroll() {
   const lenisRef = useRef<LenisRef>(null);
   const [enabled, setEnabled] = useState(false);
@@ -39,9 +36,8 @@ export function SmoothScroll() {
   }, [enabled]);
 
   if (!enabled) return null;
-
   return (
-    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.12, anchors: { offset: -24 } }}>
+    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.11, anchors: { offset: -90 } }}>
       <ScrollTriggerSync />
     </ReactLenis>
   );

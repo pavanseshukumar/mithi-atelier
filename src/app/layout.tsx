@@ -1,48 +1,91 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Serif_4, Young_Serif } from "next/font/google";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { studio } from "@/content/site";
+import { CursorLabel } from "@/components/motion/CursorLabel";
+import { Preloader } from "@/components/layout/Preloader";
+import { brand, settings } from "@/content/site";
 import "./globals.css";
 
-const youngSerif = Young_Serif({
-  variable: "--font-young-serif",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
+  weight: ["300", "400", "500"],
   style: ["normal", "italic"],
   display: "swap",
 });
 
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const description =
+  "S.V. MITHI ATELIER is a boutique residential interior design atelier offering personalised home interiors and online interior design across India. Where Stories Become Spaces.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(settings.siteUrl),
   title: {
-    default: `${studio.name} — Interior design studio`,
-    template: `%s — ${studio.name}`,
+    default: `${brand.name} — Residential Interior Design in India`,
+    template: `%s — ${brand.name}`,
   },
-  description: studio.description,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: brand.name,
+    title: `${brand.name} — ${brand.tagline}`,
+    description,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#472913",
+  themeColor: "#F1EDE5",
 };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: brand.name,
+  slogan: brand.tagline,
+  description,
+  url: settings.siteUrl,
+  areaServed: { "@type": "Country", name: "India" },
+  founder: { "@type": "Person", name: brand.founder.name, jobTitle: brand.founder.title },
+  knowsAbout: ["Residential interior design", "Space planning", "3D visualisation", "Modular kitchen design", "Wardrobe design"],
+  ...(settings.email ? { email: settings.email } : {}),
+  ...(settings.phone ? { telephone: settings.phone } : {}),
+};
+
+const headScript = `(function(){var d=document.documentElement;d.classList.add("js");try{if(!sessionStorage.getItem("mithi-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("preloading");sessionStorage.setItem("mithi-intro","1");setTimeout(function(){d.classList.remove("preloading")},4200)}}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${youngSerif.variable} ${sourceSerif.variable} antialiased`}>
-      <body id="top">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:px-4 focus:py-2 focus:text-field-1-ink">
+    <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Marks that script runs; on the first page of a visit, also plays the intro. */}
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
+      </head>
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-espresso focus:px-4 focus:py-2 focus:text-ivory"
+        >
           Skip to content
         </a>
+        <Preloader />
         <SmoothScroll />
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <CursorLabel />
+        <Header />
+        <main id="main" className="relative z-10 bg-ivory">
+          {children}
+        </main>
+        <Footer />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
   );
