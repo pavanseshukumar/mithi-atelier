@@ -5,6 +5,7 @@ import { images } from "@/content/images";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
+import { JumpLink } from "@/components/ui/JumpLink";
 import { Packages } from "@/components/ui/Packages";
 import { WhereWeWork } from "@/components/ui/WhereWeWork";
 import { Faq } from "@/components/ui/Faq";
@@ -40,27 +41,27 @@ export default function ServicesPage() {
           <ul className="mt-5 flex flex-wrap gap-2.5">
             {services.map((s, i) => (
               <li key={s.slug}>
-                <a
-                  href={`#${s.slug}`}
+                <JumpLink
+                  to={s.slug}
                   className="group inline-flex items-center gap-2.5 rounded-full border border-espresso/20 bg-ivory/60 py-2 pr-4 pl-3 text-small font-medium transition-colors duration-300 hover:border-espresso hover:bg-espresso hover:text-ivory"
                 >
                   <span className="text-[0.6875rem] tracking-[0.12em] text-taupe tabular-nums transition-colors group-hover:text-ivory/70">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {chipLabel[s.slug] ?? s.title}
-                </a>
+                </JumpLink>
               </li>
             ))}
             <li>
-              <a
-                href="#packages"
+              <JumpLink
+                to="packages"
                 className="inline-flex items-center gap-2 rounded-full bg-espresso py-2 pr-4 pl-4 text-small font-medium text-ivory transition-colors duration-300 hover:bg-taupe-brand"
               >
                 Design Packages
                 <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden>
                   <path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" stroke="currentColor" strokeWidth="1.4" />
                 </svg>
-              </a>
+              </JumpLink>
             </li>
           </ul>
         </nav>
