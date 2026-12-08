@@ -25,21 +25,34 @@ export default function ServicesPage() {
         intro="Six ways we shape a home, each tailored to your space, your story and the way you live — available through Mithi Online across India."
         arch={images.diningTeal}
       >
-        <nav aria-label="Services on this page">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-small">
-            {services.map((s) => (
-              <li key={s.slug}>
-                <a href={`#${s.slug}`} className="u-link">
-                  {s.title}
+        {/* an index of the page, set like the contents of a drawing set */}
+        <nav aria-label="Services on this page" className="mt-2">
+          <p className="label label-rule text-taupe">On this page</p>
+          <ol className="mt-5 grid border-b border-line sm:grid-cols-2 sm:gap-x-8">
+            {services.map((s, i) => (
+              <li key={s.slug} className="border-t border-line">
+                <a
+                  href={`#${s.slug}`}
+                  className="group flex items-center gap-4 py-3.5 transition-colors duration-300 hover:text-taupe-brand"
+                >
+                  <span className="label w-6 shrink-0 text-taupe tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="serif flex-1 text-[1.1875rem] leading-snug transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1">
+                    {s.title}
+                  </span>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className="shrink-0 text-taupe transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-y-0.5">
+                    <path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" stroke="currentColor" strokeWidth="1.2" />
+                  </svg>
                 </a>
               </li>
             ))}
-            <li>
-              <a href="#packages" className="u-link">
-                Design Packages
-              </a>
-            </li>
-          </ul>
+          </ol>
+          <a
+            href="#packages"
+            className="group mt-6 inline-flex items-center gap-3 rounded-full border border-espresso/25 py-2.5 pr-5 pl-4 text-small font-medium transition-colors duration-300 hover:border-espresso hover:bg-espresso hover:text-ivory"
+          >
+            <span className="size-1.5 rounded-full bg-taupe-brand transition-colors group-hover:bg-ivory" aria-hidden />
+            Compare Design Packages
+          </a>
         </nav>
       </PageHeader>
 
