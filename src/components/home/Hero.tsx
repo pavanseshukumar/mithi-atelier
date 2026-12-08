@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { home } from "@/content/home";
-import { images } from "@/content/images";
 import { jaaliMask } from "@/lib/jaali";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
@@ -87,7 +86,7 @@ d.setProperty("--hero-clip-hidden","inset("+px(H-bottom)+" "+px(side)+" "+px(bot
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const { hero } = home;
-  const room = images.livingLakeView;
+  const room = hero.picture;
 
   useGSAP(
     () => {
@@ -172,7 +171,7 @@ export function Hero() {
           <div className="hero-room absolute inset-0 photo-grade">
             <Image src={room.src} alt={room.alt} fill preload fetchPriority="high" sizes="100vw" quality={85} className="object-cover" />
           </div>
-          <div className="hero-shade absolute inset-0 bg-espresso-deep/45" aria-hidden />
+          <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_top,rgb(58_47_38/0.72),rgb(58_47_38/0.42)_55%,rgb(58_47_38/0.35))]" aria-hidden />
           {/* carved depth: a darker stone edge under the face of the screen */}
           <div className="hero-stone absolute inset-0" aria-hidden>
             <div className="jaali absolute inset-0 translate-x-[0.22vw] translate-y-[0.3vw] bg-[#a8977f]" style={{ maskImage: jaaliMask, WebkitMaskImage: jaaliMask }} />
