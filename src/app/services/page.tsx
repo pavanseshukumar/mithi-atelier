@@ -17,6 +17,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
+/** Short names for the jump chips, so they wrap evenly on phones. */
+const chipLabel: Record<string, string> = {
+  "residential-interior-design": "Residential Interiors",
+  "space-planning-technical-design": "Space Planning",
+  "3d-visualisation-rendering": "3D Visualisation",
+  "modular-storage-design": "Modular & Storage",
+  "material-curation-styling": "Styling & Materials",
+  "renovation-transformation": "Renovation",
+};
+
 export default function ServicesPage() {
   return (
     <Reveals>
@@ -26,17 +36,30 @@ export default function ServicesPage() {
         arch={images.diningTeal}
       >
         <nav aria-label="Services on this page">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-small">
-            {services.map((s) => (
+          <p className="label label-rule text-taupe">Jump to</p>
+          <ul className="mt-5 flex flex-wrap gap-2.5">
+            {services.map((s, i) => (
               <li key={s.slug}>
-                <a href={`#${s.slug}`} className="u-link">
-                  {s.title}
+                <a
+                  href={`#${s.slug}`}
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-espresso/20 bg-ivory/60 py-2 pr-4 pl-3 text-small font-medium transition-colors duration-300 hover:border-espresso hover:bg-espresso hover:text-ivory"
+                >
+                  <span className="text-[0.6875rem] tracking-[0.12em] text-taupe tabular-nums transition-colors group-hover:text-ivory/70">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {chipLabel[s.slug] ?? s.title}
                 </a>
               </li>
             ))}
             <li>
-              <a href="#packages" className="u-link">
+              <a
+                href="#packages"
+                className="inline-flex items-center gap-2 rounded-full bg-espresso py-2 pr-4 pl-4 text-small font-medium text-ivory transition-colors duration-300 hover:bg-taupe-brand"
+              >
                 Design Packages
+                <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden>
+                  <path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
               </a>
             </li>
           </ul>
