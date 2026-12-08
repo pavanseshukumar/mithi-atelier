@@ -70,6 +70,26 @@ export function scrollToTop() {
 }
 
 /**
+ * Glides to a section on the page, leaving room for the fixed header: through Lenis on desktop,
+ * natively on touch. Reduced motion jumps. The hash is updated without a second jump.
+ */
+export function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  // The section's own scroll-margin-top clears the fixed header (Lenis reads it too); 90px if it has none.
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lenis = activeLenis?.current?.lenis;
+  if (lenis) {
+    lenis.scrollTo(el, { offset: margin ? 0 : -90, duration: 1.5, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+  } else {
+    const top = el.getBoundingClientRect().top + window.scrollY - (margin || 90);
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  }
+  history.replaceState(null, "", `#${id}`);
+}
+
+/**
  * Every page opens at its top. Next's own scroll handling can lose to Lenis, which keeps
  * animating toward the old position, so on each route change both are set to 0 at once,
  * before the new page paints. Links to a section (/services#packages) are left to their anchor.
