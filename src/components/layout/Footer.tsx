@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand, nav, settings } from "@/content/site";
+import { Star } from "@/components/ui/Marquee";
 
 /** On large screens the page lifts away to reveal the footer beneath it. */
 export function Footer() {
@@ -72,31 +73,36 @@ export function Footer() {
         </div>
       </div>
 
-      {/* the name and its caption, set edge to edge and fading into the field */}
+      {/* the wordmark, set edge to edge: ivory above, taupe below, meeting on one clean line */}
       <div className="relative mt-10 overflow-hidden select-none md:mt-14" aria-hidden>
-        <svg viewBox="0 0 1000 90" className="block w-full overflow-visible" preserveAspectRatio="xMidYMax meet">
+        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible">
           <defs>
-            <linearGradient id="footer-bleed" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--ivory)" stopOpacity="0.95" />
-              <stop offset="0.55" stopColor="var(--ivory)" stopOpacity="0.55" />
-              <stop offset="1" stopColor="var(--ivory)" stopOpacity="0.12" />
+            <linearGradient id="footer-split" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="160">
+              <stop offset="0.5" stopColor="var(--ivory)" />
+              <stop offset="0.5" stopColor="var(--taupe)" />
             </linearGradient>
           </defs>
           <text
-            x="0"
-            y="86"
-            textLength="1000"
+            x="6"
+            y="157"
+            textLength="984"
             lengthAdjust="spacing"
-            fill="url(#footer-bleed)"
+            fill="url(#footer-split)"
             className="serif"
-            style={{ fontSize: 122, letterSpacing: "-0.02em" }}
+            style={{ fontSize: 235, letterSpacing: "-0.02em" }}
           >
-            {brand.name}
+            {brand.wordmarkTop}
           </text>
         </svg>
-        <p className="mx-[0.4vw] pt-[1.2vw] pb-[2.2vw] text-justify text-[clamp(0.6875rem,1.45vw,1.375rem)] leading-none font-medium tracking-[0.3em] text-stone/45 uppercase [text-align-last:justify]">
-          {brand.tagline}
-        </p>
+        <div className="mx-[0.6vw] flex items-center gap-[2.4vw] pt-[2vw] pb-[2.6vw] text-[clamp(0.875rem,2.2vw,2rem)] leading-none font-medium text-stone">
+          <Star className="size-[0.7em] shrink-0" />
+          <span className="flex flex-1 justify-between">
+            {brand.wordmarkBottom.split("").map((ch, i) => (
+              <span key={i}>{ch}</span>
+            ))}
+          </span>
+          <Star className="size-[0.7em] shrink-0" />
+        </div>
       </div>
     </footer>
   );
