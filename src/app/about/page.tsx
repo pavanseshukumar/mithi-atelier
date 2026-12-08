@@ -29,7 +29,7 @@ export default function AboutPage() {
       {/* Founder */}
       <section id="founder" aria-labelledby="founder-title" className="frame scroll-mt-24 py-24 md:py-40">
         <div className="grid-12 items-start gap-y-14">
-          <div className="col-span-10 sm:col-span-7 lg:sticky lg:top-28 lg:col-span-5">
+          <div className="col-span-12 sm:col-span-7 lg:sticky lg:top-28 lg:col-span-5">
             <PortraitSlot portrait={home.founder.portrait} />
           </div>
           <div className="col-span-12 lg:col-span-6 lg:col-start-7">
