@@ -16,6 +16,7 @@ export const home = {
       "Every home has a story. Our purpose is to help yours take shape.",
     ],
     cta: { label: "Discover Our Philosophy", href: "/about" },
+    belief: { label: "Our Belief", line: "Every home has a story.", text: "Our purpose is to help yours take shape." },
   },
   projects: {
     heading: "Featured Projects",
@@ -56,6 +57,11 @@ export const home = {
     house: "Civil Engineering taught me how to build a house.",
     home: "Interior Design taught me how to make it a home.",
     picture: images.livingModern,
+  },
+  /** CONFIRM WITH THE FOUNDER before launch: her words, quoted. */
+  pullQuote: {
+    label: "In Her Words",
+    text: "Every place I visit leaves a little something in the spaces I design.",
   },
   cta: {
     heading: "Every Home Begins with a Story.",
