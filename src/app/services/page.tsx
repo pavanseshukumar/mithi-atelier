@@ -24,24 +24,7 @@ export default function ServicesPage() {
         title="Our Services"
         intro="Six ways we shape a home, each tailored to your space, your story and the way you live — available through Mithi Online across India."
         arch={images.diningTeal}
-      >
-        <nav aria-label="Services on this page">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-small">
-            {services.map((s) => (
-              <li key={s.slug}>
-                <a href={`#${s.slug}`} className="u-link">
-                  {s.title}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="#packages" className="u-link">
-                Design Packages
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </PageHeader>
+      />
 
       {services.map((s, i) => (
         <section key={s.slug} id={s.slug} aria-labelledby={`${s.slug}-title`} className="frame scroll-mt-24 py-20 md:py-32">
