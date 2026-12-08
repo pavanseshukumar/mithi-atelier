@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { home } from "@/content/home";
 import { brand } from "@/content/site";
-import { Elevation } from "@/components/drawings/Elevation";
+import { LivingRoomSketch } from "@/components/drawings/LivingRoomSketch";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 /**
@@ -42,10 +42,20 @@ export function QuoteScene() {
         tl.to(lines, { drawSVG: "100%", duration: 2, ease: "none", stagger: { amount: 1.6 } })
           .to(texts, { autoAlpha: 1, duration: 0.4 }, "-=0.6")
           .to(photo, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "power2.inOut" }, "+=0.2")
-          .to(ink, { color: "#F1EDE5", opacity: 0.5, duration: 0.8 }, "<0.4")
-          .to(house, { autoAlpha: 0.35, duration: 0.8 }, "<")
-          .to(homeLine, { autoAlpha: 1, duration: 0.8 }, "<")
-          .to({}, { duration: 0.6 });
+          .to(ink, { color: "#F1EDE5", opacity: 0.5, duration: 0.8 }, "<0.4");
+
+        if (desktop) {
+          // the second half of the line arrives with the photograph, while the quote is held on screen
+          tl.to(house, { autoAlpha: 0.35, duration: 0.8 }, "<").to(homeLine, { autoAlpha: 1, duration: 0.8 }, "<");
+        } else {
+          // on phones the drawing sits below the quote, so the line brightens as it is read, on its own
+          gsap.to(homeLine, {
+            autoAlpha: 1,
+            ease: "none",
+            scrollTrigger: { trigger: homeLine, start: "top 85%", end: "bottom 55%", scrub: 0.6 },
+          });
+        }
+        tl.to({}, { duration: 0.6 });
       });
       return () => mm.revert();
     },
@@ -71,8 +81,8 @@ export function QuoteScene() {
             <div className="qs-photo photo-grade absolute inset-0">
               <Image src={quote.picture.src} alt={quote.picture.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
             </div>
-            <div className="qs-ink pointer-events-none absolute inset-0 flex items-center justify-center p-[6%] text-espresso">
-              <Elevation className="h-full w-full" />
+            <div className="qs-ink pointer-events-none absolute inset-0 text-espresso">
+              <LivingRoomSketch className="block h-full w-full" />
             </div>
           </div>
         </div>
