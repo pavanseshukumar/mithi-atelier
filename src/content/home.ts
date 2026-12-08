@@ -6,7 +6,7 @@ export const home = {
     text: "Thoughtfully designed interiors that reflect your personality, celebrate your story and make everyday living feel extraordinary.",
     primary: { label: "Start Your Project", href: "/start-your-project" },
     secondary: { label: "Explore Our Work", href: "/portfolio" },
-    picture: images.livingLakeView,
+    picture: images.livingBeamedArches,
   },
   intro: {
     heading: "More Than Spaces. A Reflection of You.",
@@ -76,7 +76,7 @@ export const home = {
     ],
     secondary: { label: "Have a question first?", href: "/contact" },
     notes: ["Personalised consultations", "2D layouts & 3D visualisations", "Online across India"],
-    picture: images.livingBeamedArches,
+    picture: images.livingLakeView,
     caption: "Drawn first. Lived in after.",
   },
 };
