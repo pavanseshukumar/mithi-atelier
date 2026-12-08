@@ -33,7 +33,8 @@ export function Header() {
       <motion.header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500",
-          scrolled && !open ? "bg-ivory/95 shadow-[0_1px_0_var(--line)]" : "bg-transparent",
+          // solid once scrolled: at 95% the headings beneath ghosted through the bar
+          scrolled && !open ? "bg-ivory shadow-[0_1px_0_var(--line)]" : "bg-transparent",
         )}
         animate={{ y: hidden && !reduce ? "-100%" : "0%" }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}

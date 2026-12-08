@@ -13,7 +13,6 @@ export default function CreditsPage() {
   return (
     <>
       <PageHeader
-        label="Credits"
         title="Photo credits"
         intro="The photographs on this site show homes and materials that inspire the atelier. They are openly licensed works by the photographers below, via Wikimedia Commons, and are not the atelier's own projects."
         drawing="none"

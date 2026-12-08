@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { Suspense } from "react";
+import { ScrollReset, SmoothScroll } from "@/components/motion/SmoothScroll";
 import { CursorLabel } from "@/components/motion/CursorLabel";
 import { Preloader } from "@/components/layout/Preloader";
 import { brand, settings } from "@/content/site";
@@ -79,6 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Preloader />
         <SmoothScroll />
+        <Suspense fallback={null}>
+          <ScrollReset />
+        </Suspense>
         <CursorLabel />
         <Header />
         <main id="main" className="relative z-10 bg-ivory">

@@ -61,6 +61,12 @@ html {
   background: var(--ivory);
   color: var(--espresso);
   -webkit-text-size-adjust: 100%;
+  /* the parts the browser draws carry the palette too: a fine taupe scrollbar on ivory,
+     an espresso caret, and native checkboxes/radios inked in espresso */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(121 107 93 / 0.55) var(--ivory);
+  caret-color: var(--espresso);
+  accent-color: var(--espresso);
 }
 
 body {
@@ -654,6 +660,36 @@ html.preloading .preloader {
 @keyframes arch-up {
   from {
     clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* The footer wordmark is pressed into the ground: filled a little darker than the footer, shaded along
+   the top edges of the cut and caught by light along the bottom edges, as if lit from above. */
+.footer-mark > p {
+  padding-bottom: 0.03em;
+  color: rgb(0 0 0 / 0.3);
+  text-shadow:
+    0 -0.01em 0.01em rgb(0 0 0 / 0.55),
+    0 0.012em 0.004em rgb(241 237 229 / 0.1),
+    0 0.022em 0.03em rgb(241 237 229 / 0.04);
+}
+
+/* The footer wordmark rises out of the bottom edge as one line once it is uncovered
+   (.is-in comes from FooterWordmark). Without script, or with reduced motion, it simply stands there. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .footer-mark > p {
+    opacity: 0;
+    transform: translateY(105%);
+    transition:
+      transform 0.5s var(--ease-in-out),
+      opacity 0.4s ease;
+  }
+  .js .footer-mark.is-in > p {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 1.4s var(--ease-expo),
+      opacity 1s ease;
   }
 }
 

@@ -1,8 +1,12 @@
 "use client";
 
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+
+/** The Lenis ref, while smooth scrolling is on, for ScrollReset to read at reset time. */
+let activeLenis: { current: LenisRef | null } | null = null;
 
 function ScrollTriggerSync() {
   useLenis(ScrollTrigger.update);
@@ -32,7 +36,11 @@ export function SmoothScroll() {
     const tick = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    return () => gsap.ticker.remove(tick);
+    activeLenis = lenisRef;
+    return () => {
+      gsap.ticker.remove(tick);
+      activeLenis = null;
+    };
   }, [enabled]);
 
   if (!enabled) return null;
@@ -41,4 +49,27 @@ export function SmoothScroll() {
       <ScrollTriggerSync />
     </ReactLenis>
   );
+}
+
+/**
+ * Every page opens at its top. Next's own scroll handling can lose to Lenis, which keeps
+ * animating toward the old position, so on each route change both are set to 0 at once,
+ * before the new page paints. Links to a section (/services#packages) are left to their anchor.
+ */
+export function ScrollReset() {
+  const pathname = usePathname();
+  const first = useRef(true);
+
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (window.location.hash) return;
+    activeLenis?.current?.lenis?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [pathname]);
+
+  return null;
 }

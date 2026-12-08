@@ -17,7 +17,6 @@ export default function ProcessPage() {
   return (
     <Reveals>
       <PageHeader
-        label="Our Process"
         title="Our Design Process"
         intro="Every home we design follows the same unhurried path — from listening to your story to handing over a design that is ready to be built."
         drawing="none"

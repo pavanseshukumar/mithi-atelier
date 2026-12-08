@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <Reveals>
-      <PageHeader label="Legal" title="Privacy Policy" drawing="none" intro={<p className="text-small text-taupe">{privacy.updated}</p>} />
+      <PageHeader title="Privacy Policy" drawing="none" intro={<p className="text-small text-taupe">{privacy.updated}</p>} />
       <article className="frame pb-28 md:pb-40">
         {!privacy.reviewed && (
           <p className="mb-14 max-w-[70ch] border-l-2 border-espresso bg-white/60 p-5 text-small">

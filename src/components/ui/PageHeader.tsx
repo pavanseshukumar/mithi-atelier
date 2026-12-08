@@ -4,9 +4,11 @@ import { Elevation } from "@/components/drawings/Elevation";
 import Image from "next/image";
 import type { Picture } from "@/content/site";
 
-/** Inner-page opening: the title set large, and a drawing sheet that draws itself beside it. */
+/**
+ * Inner-page opening: the title set large, and a drawing sheet that draws itself beside it.
+ * The title stands alone. A small label above it would only repeat it ("SERVICES / Our Services").
+ */
 export function PageHeader({
-  label,
   title,
   intro,
   drawing = "plan",
@@ -14,7 +16,6 @@ export function PageHeader({
   arch,
   children,
 }: {
-  label?: string;
   title: ReactNode;
   intro?: ReactNode;
   drawing?: "plan" | "elevation" | "none";
@@ -28,12 +29,7 @@ export function PageHeader({
     <header className="frame pt-[140px] pb-20 md:pt-[180px] md:pb-28">
       <div className="grid-12 items-end gap-y-12">
         <div className={drawing === "none" ? "col-span-12 lg:col-span-10" : "col-span-12 lg:col-span-7"}>
-          {label && (
-            <p className="label load-fade text-taupe" style={{ ["--d" as string]: "80ms" }}>
-              {label}
-            </p>
-          )}
-          <h1 className={size === "compact" ? "mt-6 text-[clamp(2.5rem,1.2rem+4.2vw,5.25rem)] leading-[1]" : "mt-6 text-[clamp(3rem,1.4rem+5.4vw,7rem)] leading-[0.95]"}>
+          <h1 className={size === "compact" ? "text-[clamp(2.5rem,1.2rem+4.2vw,5.25rem)] leading-[1]" : "text-[clamp(3rem,1.4rem+5.4vw,7rem)] leading-[0.95]"}>
             <span className="mask load-rise">
               <span>{title}</span>
             </span>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { brand, nav, settings } from "@/content/site";
-import { Star } from "@/components/ui/Marquee";
+import { FooterWordmark } from "./FooterWordmark";
 
 /** On large screens the page lifts away to reveal the footer beneath it. */
 export function Footer() {
@@ -73,38 +73,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* the wordmark, set edge to edge: the field shades from espresso into cream behind it,
-          and the letters turn from ivory to espresso on one clean line through the middle */}
-      <div className="relative mt-10 overflow-hidden select-none md:mt-14" aria-hidden>
-        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible bg-[linear-gradient(to_bottom,var(--espresso-deep)_18%,#6f6253_42%,#b3a694_62%,#d8cdbf_100%)]">
-          <defs>
-            <linearGradient id="footer-split" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="160">
-              <stop offset="0.5" stopColor="var(--ivory)" />
-              <stop offset="0.5" stopColor="var(--espresso-deep)" />
-            </linearGradient>
-          </defs>
-          <text
-            x="6"
-            y="157"
-            textLength="984"
-            lengthAdjust="spacing"
-            fill="url(#footer-split)"
-            className="serif"
-            style={{ fontSize: 235, letterSpacing: "-0.02em" }}
-          >
-            {brand.wordmarkTop}
-          </text>
-        </svg>
-        <div className="flex items-center gap-[2.4vw] bg-[linear-gradient(to_bottom,#d8cdbf,var(--ivory))] px-[0.6vw] pt-[2vw] pb-[2.6vw] text-[clamp(0.875rem,2.2vw,2rem)] leading-none font-medium text-espresso-deep">
-          <Star className="size-[0.7em] shrink-0" />
-          <span className="flex flex-1 justify-between">
-            {brand.wordmarkBottom.split("").map((ch, i) => (
-              <span key={i}>{ch}</span>
-            ))}
-          </span>
-          <Star className="size-[0.7em] shrink-0" />
-        </div>
-      </div>
+      <FooterWordmark text="S.V. MITHI ATELIER" />
     </footer>
   );
 }

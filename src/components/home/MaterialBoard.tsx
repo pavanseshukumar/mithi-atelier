@@ -27,10 +27,7 @@ export function MaterialBoard() {
     <section aria-labelledby="materials-title" className="frame py-28 md:py-44">
       <div className="grid-12 items-end gap-y-8">
         <div className="col-span-12 lg:col-span-7">
-          <p data-r className="label label-rule text-taupe">
-            Material Curation
-          </p>
-          <h2 id="materials-title" data-r className="mt-6 text-h2">
+          <h2 id="materials-title" data-r className="text-h2">
             Chosen by Hand, <em className="italic">Felt Every Day.</em>
           </h2>
         </div>

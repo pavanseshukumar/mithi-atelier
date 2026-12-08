@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <Reveals>
-      <PageHeader label="About" title={about.intro.heading} arch={images.suiteSeaView}>
+      <PageHeader title={about.intro.heading} arch={images.suiteSeaView}>
         <div className="max-w-[56ch] space-y-5 text-espresso/90">
           {about.intro.paragraphs.map((p, i) => (
             <p key={i}>{p}</p>

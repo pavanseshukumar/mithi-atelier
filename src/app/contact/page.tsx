@@ -28,7 +28,6 @@ export default function ContactPage() {
   return (
     <Reveals>
       <PageHeader
-        label="Contact"
         title={
           <>
             Let&apos;s Create <br className="hidden sm:block" />

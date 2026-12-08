@@ -49,8 +49,7 @@ export function ServicesReel() {
           {/* opening panel */}
           <div className="flex flex-col justify-between sm:col-span-2 lg:w-[34vw] lg:shrink-0 lg:pr-[4vw]">
             <div>
-              <p className="label text-stone">What we do</p>
-              <h2 id="services-title" className="mt-6 text-[clamp(3rem,1.6rem+4.4vw,6.5rem)] leading-[0.92]">
+              <h2 id="services-title" className="text-[clamp(3rem,1.6rem+4.4vw,6.5rem)] leading-[0.92]">
                 {home.services.heading}
               </h2>
             </div>
@@ -64,7 +63,7 @@ export function ServicesReel() {
             </div>
           </div>
 
-          {services.map((s, i) => (
+          {services.map((s) => (
             <Link
               key={s.slug}
               href={`/services#${s.slug}`}
@@ -87,9 +86,6 @@ export function ServicesReel() {
                     />
                   </div>
                 )}
-                <span className="label absolute top-4 left-4 bg-espresso-deep/70 px-2.5 py-1.5 text-ivory backdrop-blur-sm">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
               </div>
               <h3 className="serif mt-6 text-[clamp(1.6rem,1.2rem+1vw,2.25rem)] leading-[1.1]">{s.title}</h3>
               <p className="mt-3 max-w-[36ch] text-small text-ivory/75">{s.short}</p>

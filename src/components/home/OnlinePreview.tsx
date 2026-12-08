@@ -21,10 +21,7 @@ export function OnlinePreview() {
       />
       <div className="frame grid-12 mt-24 items-center gap-y-16 md:mt-36">
         <div className="col-span-12 lg:col-span-6">
-          <p data-r className="label text-stone">
-            Mithi Online
-          </p>
-          <h2 id="online-title" data-r className="mt-6 text-[clamp(2.2rem,1.3rem+2.6vw,3.75rem)] leading-[1.04]">
+          <h2 id="online-title" data-r className="text-[clamp(2.2rem,1.3rem+2.6vw,3.75rem)] leading-[1.04]">
             {online.heading}
           </h2>
           <p data-r className="mt-8 max-w-[44ch] text-ivory/85">
@@ -53,7 +50,7 @@ export function OnlinePreview() {
             <div className="absolute right-0 bottom-[6%] w-[48%]">
               <Photo picture={online.pictures[1]} ratio="1 / 1" sizes="25vw" speed={-0.05} />
             </div>
-            <div data-r className="absolute top-[8%] right-[2%] w-[36%] bg-ivory p-4 text-espresso">
+            <div data-r className="absolute top-[8%] right-[2%] w-[36%] bg-ivory p-4 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)]">
               <p className="label text-taupe">Palette</p>
               <ul className="mt-3 grid grid-cols-2 gap-2">
                 {swatches.map((s) => (
@@ -64,7 +61,7 @@ export function OnlinePreview() {
                 ))}
               </ul>
             </div>
-            <div data-r className="absolute bottom-0 left-[8%] w-[40%] bg-white p-4 text-espresso">
+            <div data-r className="absolute bottom-0 left-[8%] w-[40%] bg-ivory p-4 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)]">
               <p className="label text-taupe">In a session</p>
               <ul className="serif mt-2 space-y-0.5 text-[1.125rem] leading-snug">
                 <li>Layout options</li>

@@ -7,6 +7,7 @@ import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
 import { Elevation } from "@/components/drawings/Elevation";
+import { KitchenElevation } from "@/components/drawings/KitchenElevation";
 import { ClosingCta } from "@/components/home/ClosingCta";
 
 export const metadata: Metadata = {
@@ -20,7 +21,6 @@ export default function PortfolioPage() {
   return (
     <Reveals>
       <PageHeader
-        label="Portfolio"
         title="Portfolio"
         intro="Homes told through their stories — from the first conversation and drawing to the finished room."
         drawing="none"
@@ -30,7 +30,7 @@ export default function PortfolioPage() {
         <section aria-label="Portfolio in preparation" className="frame pb-28 md:pb-40">
           <div className="grid-12 items-center gap-y-10">
             <div className="paper-grid col-span-12 bg-white p-[5%] text-espresso md:col-span-7" data-draw>
-              <Elevation className="w-full" />
+              <KitchenElevation className="w-full" />
             </div>
             <div className="col-span-12 md:col-span-4 md:col-start-9">
               <p data-r className="serif text-lead italic">

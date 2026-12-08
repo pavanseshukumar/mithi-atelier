@@ -22,7 +22,6 @@ export default function ServicesPage() {
   return (
     <Reveals>
       <PageHeader
-        label="Services"
         title="Our Services"
         intro="Six ways we shape a home, each tailored to your space, your story and the way you live — available through Mithi Online across India."
         arch={images.diningTeal}
