@@ -24,7 +24,24 @@ export default function ServicesPage() {
         title="Our Services"
         intro="Six ways we shape a home, each tailored to your space, your story and the way you live — available through Mithi Online across India."
         arch={images.diningTeal}
-      />
+      >
+        <dl className="grid max-w-[36rem] grid-cols-3 border-t border-espresso/20">
+          {[
+            [String(services.length).padStart(2, "0"), "Services"],
+            ["2D & 3D", "Plans & renders"],
+            ["India", "Online, nationwide"],
+          ].map(([value, label]) => (
+            <div key={label} className="border-l border-espresso/20 pt-5 pl-4 first:border-l-0 first:pl-0 sm:pl-6">
+              <dt className="sr-only">{label}</dt>
+              <dd className="font-serif text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] leading-none">{value}</dd>
+              <dd className="label mt-3 text-taupe">{label}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-10">
+          <Button href="/start-your-project">Start Your Project</Button>
+        </div>
+      </PageHeader>
 
       {services.map((s, i) => (
         <section key={s.slug} id={s.slug} aria-labelledby={`${s.slug}-title`} className="frame scroll-mt-24 py-20 md:py-32">
