@@ -73,10 +73,10 @@ export function Footer() {
         </div>
       </div>
 
-      {/* the wordmark, set edge to edge and split on one clean line: ivory on espresso above,
-          espresso on a cream gradient below, the line running across the whole page */}
+      {/* the wordmark, set edge to edge: the field shades from espresso into cream behind it,
+          and the letters turn from ivory to espresso on one clean line through the middle */}
       <div className="relative mt-10 overflow-hidden select-none md:mt-14" aria-hidden>
-        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible bg-[linear-gradient(to_bottom,var(--espresso-deep)_50%,#cbbfae_50%,#d8cdbf_100%)]">
+        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible bg-[linear-gradient(to_bottom,var(--espresso-deep)_18%,#6f6253_42%,#b3a694_62%,#d8cdbf_100%)]">
           <defs>
             <linearGradient id="footer-split" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="160">
               <stop offset="0.5" stopColor="var(--ivory)" />

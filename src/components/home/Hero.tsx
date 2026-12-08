@@ -6,14 +6,52 @@ import { useRef } from "react";
 import { home } from "@/content/home";
 import { images } from "@/content/images";
 import { jaaliMask } from "@/lib/jaali";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 
 const CLIP = {
   desktop: "inset(15% 6% 9% 54% round 20vw 20vw 0vw 0vw)",
   mobile: "inset(11% 5% 50% 5% round 45vw 45vw 0vw 0vw)",
   open: "inset(0% 0% 0% 0% round 0vw 0vw 0vw 0vw)",
+  openPx: "inset(0px 0px 0px 0px round 0px 0px 0px 0px)",
 };
+
+const ARCH_VARS = ["--t", "--rs", "--l", "--bt", "--rad", "--clip", "--clip-hidden"];
+
+/**
+ * On phones the arch is fitted to the space left above the opening copy, so
+ * the two never overlap however short the screen is. It narrows when it must
+ * so it keeps the proportions of an arch. Returns the starting clip, in px.
+ */
+function fitPhoneArch(hero: HTMLElement): string | null {
+  if (window.matchMedia("(min-width: 1024px)").matches) {
+    ARCH_VARS.forEach((v) => hero.style.removeProperty(v));
+    return null;
+  }
+  const copy = hero.querySelector<HTMLElement>(".hero-copy");
+  const stage = copy?.offsetParent as HTMLElement | null;
+  if (!copy || !stage) return null;
+  const H = stage.clientHeight;
+  const W = stage.clientWidth;
+  const top = Math.max(92, H * 0.11); // clear of the header
+  const h = Math.max(120, copy.offsetTop - 24 - top);
+  const w = Math.min(W * 0.9, h * 0.86);
+  const side = (W - w) / 2;
+  const bottom = H - top - h;
+  const r = w / 2;
+  const clip = `inset(${top}px ${side}px ${bottom}px ${side}px round ${r}px ${r}px 0px 0px)`;
+  const vars: Record<string, string> = {
+    "--t": `${top}px`,
+    "--rs": `${side}px`,
+    "--l": `${side}px`,
+    "--bt": `${bottom}px`,
+    "--rad": `${r}px`,
+    "--clip": clip,
+    "--clip-hidden": `inset(${H - bottom}px ${side}px ${bottom}px ${side}px round ${r}px ${r}px 0px 0px)`,
+  };
+  Object.entries(vars).forEach(([k, v]) => hero.style.setProperty(k, v));
+  return clip;
+}
 
 /**
  * The signature scene. A carved stone screen stands in an arch; the room is
@@ -32,19 +70,27 @@ export function Hero() {
       const q = gsap.utils.selector(el);
       const mm = gsap.matchMedia();
 
+      // fit the phone arch now, and again whenever the layout is measured afresh
+      let phoneClip = fitPhoneArch(el);
+      const refit = () => {
+        phoneClip = fitPhoneArch(el);
+      };
+      ScrollTrigger.addEventListener("refreshInit", refit);
+
       mm.add(
         { desktop: "(min-width: 1024px)", motion: "(prefers-reduced-motion: no-preference)" },
         (ctx) => {
           const { desktop, motion } = ctx.conditions as { desktop: boolean; motion: boolean };
           if (!motion) return;
-          const start = desktop ? CLIP.desktop : CLIP.mobile;
-          const tile = desktop ? 8 : 20;
+          const start = () => (desktop ? CLIP.desktop : (phoneClip ?? CLIP.mobile));
+          const open = desktop || !phoneClip ? CLIP.open : CLIP.openPx;
+          const tile = desktop ? 8 : 13;
 
           const tl = gsap.timeline({
             defaults: { ease: "none" },
-            scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.9 },
+            scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.9, invalidateOnRefresh: true },
           });
-          tl.fromTo(q(".hero-window"), { clipPath: start }, { clipPath: CLIP.open, duration: 1, ease: "power2.inOut" }, 0)
+          tl.fromTo(q(".hero-window"), { clipPath: start }, { clipPath: open, duration: 1, ease: "power2.inOut" }, 0)
             .fromTo(q(".hero-frame"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.18 }, 0)
             .fromTo(q(".hero-surround"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.5, ease: "power1.in" }, 0)
             .fromTo(q(".hero-copy, .hero-cue"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -90, duration: 0.45 }, 0)
@@ -57,7 +103,10 @@ export function Hero() {
             .to({}, { duration: 0.35 });
         },
       );
-      return () => mm.revert();
+      return () => {
+        ScrollTrigger.removeEventListener("refreshInit", refit);
+        mm.revert();
+      };
     },
     { scope: root },
   );
