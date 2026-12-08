@@ -16,7 +16,7 @@ export function Footer() {
       <div className="frame pt-16 md:pt-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="serif text-[clamp(2rem,1.4rem+2vw,3.25rem)] leading-[1.05] italic">{brand.tagline}</p>
+            <p className="serif text-[clamp(2rem,1.4rem+2vw,3.25rem)] leading-[1.05] italic">Every home begins with a story.</p>
             <Link href="/start-your-project" className="btn btn-ivory mt-8">
               <span>Start Your Project</span>
             </Link>
@@ -73,16 +73,37 @@ export function Footer() {
         </div>
       </div>
 
-      {/* the wordmark, set across the full width */}
-      <div className="relative mt-6 overflow-hidden" aria-hidden>
-        <p className="serif flex items-center justify-center text-[15vw] leading-[0.82] tracking-[-0.03em] whitespace-nowrap text-ivory/95">
-          S.V. MITHI
-        </p>
-        <p className="flex items-center justify-center gap-[2vw] pt-[1.4vw] pb-[2.6vw] text-[1.8vw] font-medium tracking-[0.9em] text-stone uppercase">
-          <Star className="size-[1.1vw]" />
-          <span className="pl-[0.9em]">Atelier</span>
-          <Star className="size-[1.1vw]" />
-        </p>
+      {/* the wordmark, set edge to edge and split on one clean line: ivory on espresso above,
+          espresso on taupe below, the line running across the whole page */}
+      <div className="relative mt-10 overflow-hidden select-none md:mt-14" aria-hidden>
+        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible bg-[linear-gradient(to_bottom,var(--espresso-deep)_50%,var(--taupe)_50%)]">
+          <defs>
+            <linearGradient id="footer-split" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="160">
+              <stop offset="0.5" stopColor="var(--ivory)" />
+              <stop offset="0.5" stopColor="var(--espresso-deep)" />
+            </linearGradient>
+          </defs>
+          <text
+            x="6"
+            y="157"
+            textLength="984"
+            lengthAdjust="spacing"
+            fill="url(#footer-split)"
+            className="serif"
+            style={{ fontSize: 235, letterSpacing: "-0.02em" }}
+          >
+            {brand.wordmarkTop}
+          </text>
+        </svg>
+        <div className="flex items-center gap-[2.4vw] bg-taupe-brand px-[0.6vw] pt-[2vw] pb-[2.6vw] text-[clamp(0.875rem,2.2vw,2rem)] leading-none font-medium text-espresso-deep">
+          <Star className="size-[0.7em] shrink-0" />
+          <span className="flex flex-1 justify-between">
+            {brand.wordmarkBottom.split("").map((ch, i) => (
+              <span key={i}>{ch}</span>
+            ))}
+          </span>
+          <Star className="size-[0.7em] shrink-0" />
+        </div>
       </div>
     </footer>
   );

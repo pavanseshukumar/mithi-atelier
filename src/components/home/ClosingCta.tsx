@@ -2,8 +2,8 @@ import Link from "next/link";
 import { home } from "@/content/home";
 import type { Picture } from "@/content/site";
 import { Star } from "@/components/ui/Marquee";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Photo } from "@/components/ui/Photo";
+import { Button } from "@/components/ui/Button";
 
 type Props = {
   heading?: string;
@@ -95,15 +95,8 @@ export function ClosingCta({
               </ol>
             )}
 
-            <div data-r className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-8">
-              <MagneticButton href={button.href}>
-                <span className="flex flex-col items-center gap-3">
-                  {button.label}
-                  <svg viewBox="0 0 24 12" className="w-6 transition-transform duration-500 group-hover:translate-x-1.5" aria-hidden>
-                    <path d="M0 6h22M17 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                  </svg>
-                </span>
-              </MagneticButton>
+            <div data-r className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
+              <Button href={button.href}>{button.label}</Button>
               {secondary && (
                 <p className="text-taupe">
                   {secondary.label}{" "}

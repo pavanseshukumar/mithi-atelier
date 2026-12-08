@@ -277,6 +277,23 @@ img {
   text-transform: uppercase;
 }
 
+/* The quote's room sketch is drawn on a larger sheet (1200 wide), so its lines are heavier in sheet units */
+.room-sketch .ln {
+  stroke-width: 2.4;
+}
+.room-sketch .ln-wall {
+  stroke-width: 3.6;
+}
+.room-sketch .ln-fine {
+  stroke-width: 1.7;
+}
+.room-sketch .ln-dim {
+  stroke-width: 1.4;
+}
+.room-sketch text {
+  font-size: 18px;
+}
+
 /* Fine paper grid behind drawings */
 .paper-grid {
   background-image:
@@ -653,4 +670,3 @@ html.preloading .preloader {
     z-index: 0;
   }
 }
-
