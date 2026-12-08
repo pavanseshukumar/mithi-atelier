@@ -10,7 +10,7 @@ import { FloorPlan } from "@/components/drawings/FloorPlan";
 
 /**
  * Six services as a reel of tall panels. On desktop the section holds while the
- * reel slides past; on touch screens it is a row to swipe.
+ * reel slides past; on smaller screens the panels simply stack.
  */
 export function ServicesReel() {
   const root = useRef<HTMLElement>(null);
@@ -45,9 +45,9 @@ export function ServicesReel() {
   return (
     <section ref={root} aria-labelledby="services-title" className="relative bg-espresso-deep text-ivory">
       <div className="sr-stage lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:overflow-hidden">
-        <div className="sr-track flex snap-x snap-mandatory items-stretch gap-[var(--g)] overflow-x-auto px-[var(--m)] pt-24 pb-16 lg:snap-none lg:overflow-visible lg:py-0 [&::-webkit-scrollbar]:hidden">
+        <div className="sr-track grid gap-x-[var(--g)] gap-y-16 px-[var(--m)] pt-24 pb-28 sm:grid-cols-2 lg:flex lg:items-stretch lg:gap-[var(--g)] lg:py-0">
           {/* opening panel */}
-          <div className="flex w-[82vw] shrink-0 snap-start flex-col justify-between sm:w-[56vw] lg:w-[34vw] lg:pr-[4vw]">
+          <div className="flex flex-col justify-between sm:col-span-2 lg:w-[34vw] lg:shrink-0 lg:pr-[4vw]">
             <div>
               <p className="label text-stone">What we do</p>
               <h2 id="services-title" className="mt-6 text-[clamp(3rem,1.6rem+4.4vw,6.5rem)] leading-[0.92]">
@@ -69,9 +69,9 @@ export function ServicesReel() {
               key={s.slug}
               href={`/services#${s.slug}`}
               data-cursor="View"
-              className="group relative flex w-[78vw] shrink-0 snap-start flex-col sm:w-[46vw] lg:w-[27vw]"
+              className="group relative flex flex-col lg:w-[27vw] lg:shrink-0"
             >
-              <div className="relative h-[52svh] overflow-hidden bg-espresso lg:h-[60svh]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-espresso lg:aspect-auto lg:h-[60svh]">
                 {s.slug === "space-planning-technical-design" ? (
                   <div className="paper-grid absolute inset-0 flex items-center bg-ivory p-[8%] text-espresso">
                     <FloorPlan className="w-full transition-transform duration-[1.2s] ease-[var(--ease-expo)] group-hover:scale-[1.04]" title="A space plan" />
@@ -95,7 +95,7 @@ export function ServicesReel() {
               <p className="mt-3 max-w-[36ch] text-small text-ivory/75">{s.short}</p>
             </Link>
           ))}
-          <div className="w-[2vw] shrink-0" aria-hidden />
+          <div className="hidden w-[2vw] shrink-0 lg:block" aria-hidden />
         </div>
 
         <div className="frame mt-0 hidden lg:mt-12 lg:block" aria-hidden>
