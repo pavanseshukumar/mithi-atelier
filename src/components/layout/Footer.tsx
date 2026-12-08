@@ -74,9 +74,9 @@ export function Footer() {
       </div>
 
       {/* the wordmark, set edge to edge and split on one clean line: ivory on espresso above,
-          espresso on taupe below, the line running across the whole page */}
+          espresso on a cream gradient below, the line running across the whole page */}
       <div className="relative mt-10 overflow-hidden select-none md:mt-14" aria-hidden>
-        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible bg-[linear-gradient(to_bottom,var(--espresso-deep)_50%,var(--taupe)_50%)]">
+        <svg viewBox="0 0 1000 160" className="block w-full overflow-visible bg-[linear-gradient(to_bottom,var(--espresso-deep)_50%,#cbbfae_50%,#d8cdbf_100%)]">
           <defs>
             <linearGradient id="footer-split" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="160">
               <stop offset="0.5" stopColor="var(--ivory)" />
@@ -95,7 +95,7 @@ export function Footer() {
             {brand.wordmarkTop}
           </text>
         </svg>
-        <div className="flex items-center gap-[2.4vw] bg-taupe-brand px-[0.6vw] pt-[2vw] pb-[2.6vw] text-[clamp(0.875rem,2.2vw,2rem)] leading-none font-medium text-espresso-deep">
+        <div className="flex items-center gap-[2.4vw] bg-[linear-gradient(to_bottom,#d8cdbf,var(--ivory))] px-[0.6vw] pt-[2vw] pb-[2.6vw] text-[clamp(0.875rem,2.2vw,2rem)] leading-none font-medium text-espresso-deep">
           <Star className="size-[0.7em] shrink-0" />
           <span className="flex flex-1 justify-between">
             {brand.wordmarkBottom.split("").map((ch, i) => (
