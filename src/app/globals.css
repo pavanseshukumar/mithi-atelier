@@ -536,43 +536,6 @@ html.lenis body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Compose a Mood                                                      */
-/* ------------------------------------------------------------------ */
-.mood-wall * {
-  transition:
-    fill 900ms var(--ease-out),
-    stroke 900ms var(--ease-out);
-}
-.mood-wall .mw-ln {
-  fill: none;
-  stroke: rgb(58 44 32 / 0.45);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-.mood-wall .mw-fine {
-  stroke-width: 0.7;
-}
-.mood-wall .mw-light {
-  stroke: rgb(255 255 255 / 0.5);
-}
-.mood-wall .mw-shade {
-  fill: rgb(42 29 18 / 0.1);
-}
-.mood-wall .mw-metal {
-  stroke: var(--metal);
-  stroke-width: 2.6;
-}
-.mood-wall .mw-leg {
-  stroke: var(--wood);
-  stroke-width: 4;
-  stroke-linecap: butt;
-}
-.mood-wall .mw-branch {
-  stroke: var(--wood);
-  stroke-width: 1.1;
-}
-
-/* ------------------------------------------------------------------ */
 /* Marquee                                                             */
 /* ------------------------------------------------------------------ */
 .marquee {
