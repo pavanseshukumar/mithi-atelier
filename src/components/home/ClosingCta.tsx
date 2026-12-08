@@ -2,7 +2,6 @@ import Link from "next/link";
 import { home } from "@/content/home";
 import type { Picture } from "@/content/site";
 import { Star } from "@/components/ui/Marquee";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Photo } from "@/components/ui/Photo";
 
 type Props = {
@@ -25,6 +24,45 @@ function Heading({ text }: { text: string }) {
     <>
       {text.slice(0, i)} <em className="text-taupe-brand italic">{text.slice(i + 1)}</em>
     </>
+  );
+}
+
+/**
+ * The main action, set like the title block of a drawing: the label in serif
+ * on an espresso band, and an arched doorway at its end that holds the arrow.
+ * On hover a taupe wash rises through the band, the doorway opens wider and
+ * the arrow walks through it.
+ */
+function ArchButton({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="group relative isolate flex w-full items-stretch overflow-hidden bg-espresso text-ivory transition-transform duration-150 active:scale-[0.985]"
+    >
+      {/* rising wash */}
+      <span
+        className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-taupe-brand transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
+        aria-hidden
+      />
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-6 py-5 md:px-8 md:py-6">
+        <span className="label flex items-center gap-3 text-stone">
+          <span className="tabular-nums">04</span>
+          <span className="h-px w-6 bg-stone/60 transition-[width] duration-700 ease-[var(--ease-expo)] group-hover:w-12" aria-hidden />
+          Start Your Project
+        </span>
+        <span className="serif text-[clamp(1.625rem,1.2rem+1.4vw,2.375rem)] leading-[1.05] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-1.5">
+          {label}
+        </span>
+      </span>
+      {/* the doorway */}
+      <span className="flex shrink-0 items-end border-l border-ivory/15 px-4 pt-4 md:px-5 md:pt-5" aria-hidden>
+        <span className="relative flex h-[4.5rem] w-12 items-center justify-center overflow-hidden rounded-t-full bg-ivory text-espresso transition-[width] duration-700 ease-[var(--ease-expo)] group-hover:w-16 md:h-20 md:w-14 md:group-hover:w-[4.5rem]">
+          <svg viewBox="0 0 24 12" className="w-5 translate-y-1.5 transition-transform duration-500 ease-[var(--ease-out)] group-hover:animate-[walk-through_900ms_var(--ease-in-out)_1]" aria-hidden>
+            <path d="M0 6h22M17 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -95,17 +133,10 @@ export function ClosingCta({
               </ol>
             )}
 
-            <div data-r className="mt-14 flex flex-wrap items-center gap-x-10 gap-y-8">
-              <MagneticButton href={button.href}>
-                <span className="flex flex-col items-center gap-3">
-                  {button.label}
-                  <svg viewBox="0 0 24 12" className="w-6 transition-transform duration-500 group-hover:translate-x-1.5" aria-hidden>
-                    <path d="M0 6h22M17 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                  </svg>
-                </span>
-              </MagneticButton>
+            <div data-r className="mt-12 max-w-[34rem]">
+              <ArchButton href={button.href} label={button.label} />
               {secondary && (
-                <p className="text-taupe">
+                <p className="mt-6 text-taupe">
                   {secondary.label}{" "}
                   <Link href={secondary.href} className="text-link whitespace-nowrap text-espresso">
                     Talk to us

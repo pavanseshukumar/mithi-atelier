@@ -654,3 +654,24 @@ html.preloading .preloader {
   }
 }
 
+
+/* The closing button's arrow walks out through its doorway and back in */
+@keyframes walk-through {
+  0% {
+    transform: translate(0, 0.375rem);
+  }
+  45% {
+    transform: translate(180%, 0.375rem);
+    opacity: 1;
+  }
+  46% {
+    transform: translate(-180%, 0.375rem);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0.375rem);
+  }
+}
