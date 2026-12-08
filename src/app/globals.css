@@ -127,6 +127,20 @@ img {
   line-height: 1.4;
 }
 
+/* A label led by a short drawing line: "—— THE ATELIER" */
+.label-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+}
+.label-rule::before {
+  content: "";
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
 /* ------------------------------------------------------------------ */
 /* Buttons & links                                                     */
 /* ------------------------------------------------------------------ */
