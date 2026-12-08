@@ -30,7 +30,8 @@ export const stepSchemas = {
     styles: z.array(z.string()).optional(),
   }),
   budget: z.object({
-    budget: z.enum(o.budgets as [string, ...string[]], { error: "Choose an approximate budget" }),
+    // the list is owner-editable, so the API route checks the choice against the current options
+    budget: z.string({ error: "Choose an approximate budget" }).trim().min(1, "Choose an approximate budget").max(80),
     startDate: optionalText(40),
     timeline: optionalText(60),
     scope: optionalText(60),

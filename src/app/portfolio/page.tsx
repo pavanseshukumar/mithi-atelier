@@ -3,6 +3,7 @@ import Link from "next/link";
 import { visibleProjects } from "@/content/projects";
 import { Reveals } from "@/components/motion/Reveals";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
@@ -32,7 +33,7 @@ export default function PortfolioPage() {
             <div className="paper-grid col-span-12 bg-white p-[5%] text-espresso md:col-span-7" data-draw>
               <KitchenElevation className="w-full" />
             </div>
-            <div className="col-span-12 md:col-span-4 md:col-start-9">
+            <div className="col-span-12 md:col-span-5 md:col-start-8">
               <p data-r className="serif text-lead italic">
                 Our first case studies are on the drawing table.
               </p>
@@ -56,7 +57,10 @@ export default function PortfolioPage() {
                   <div className="overflow-hidden">
                     <div className="transition-transform duration-[1.2s] ease-[var(--ease-expo)] group-hover:scale-[1.03]">
                       {p.cover ? (
-                        <Photo picture={p.cover} ratio="4 / 5" sizes="(min-width: 768px) 45vw, 100vw" />
+                        <div className="relative">
+                          {p.cover.placeholder && <PlaceholderTag />}
+                          <Photo picture={p.cover} ratio="4 / 5" sizes="(min-width: 768px) 45vw, 100vw" />
+                        </div>
                       ) : (
                         <div className="paper-grid flex aspect-[4/5] items-center bg-white p-[8%] text-espresso" data-draw>
                           {i % 2 === 0 ? <FloorPlan className="w-full" /> : <Elevation className="w-full" />}

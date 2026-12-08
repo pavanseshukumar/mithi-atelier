@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Manrope, Playfair_Display } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Suspense } from "react";
@@ -10,10 +10,11 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { brand, settings } from "@/content/site";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+/** Headings and display type. Body text is Manrope. */
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
 });
@@ -63,11 +64,11 @@ const jsonLd = {
   ...(settings.phone ? { telephone: settings.phone } : {}),
 };
 
-const headScript = `(function(){var d=document.documentElement;d.classList.add("js");try{if(!sessionStorage.getItem("mithi-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("preloading");sessionStorage.setItem("mithi-intro","1");setTimeout(function(){d.classList.remove("preloading")},4200)}}catch(e){}})()`;
+const headScript = `(function(){var d=document.documentElement;d.classList.add("js");try{if(location.pathname.indexOf("/owner")!==0&&!sessionStorage.getItem("mithi-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("preloading");sessionStorage.setItem("mithi-intro","1");setTimeout(function(){d.classList.remove("preloading")},4200)}}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${playfair.variable} ${manrope.variable}`} suppressHydrationWarning>
       <body>
         {/* Marks that script runs; on the first page of a visit, also plays the intro. It opens the
             body rather than sitting in <head>: Next splices its metadata into <head> and, in Turbopack

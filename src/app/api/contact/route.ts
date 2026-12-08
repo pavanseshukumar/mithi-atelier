@@ -1,7 +1,8 @@
 import { contactSchema } from "@/lib/enquiry-schema";
 import { clientKey, rateLimited } from "@/lib/rate-limit";
+import { createLead } from "@/lib/server/leads";
 
-/** Short contact form. Phase 1: validates, then 503 until storage exists (Phase 2). */
+/** Short contact form. Each note becomes a lead in the owner dashboard. */
 export async function POST(req: Request) {
   if (rateLimited(clientKey(req))) {
     return Response.json({ message: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
@@ -15,11 +16,40 @@ export async function POST(req: Request) {
     );
   }
   if (parsed.data.website) return Response.json({ ok: true });
-  return Response.json(
-    {
-      code: "storage_not_configured",
-      message: "Thank you — the atelier's inbox is still being set up, so your message was not sent yet. Please try again soon.",
-    },
-    { status: 503 },
-  );
+
+  const c = parsed.data;
+  try {
+    await createLead(
+      {
+        source: "Contact form",
+        name: c.name,
+        email: c.email,
+        notes: c.message,
+        phone: "",
+        whatsapp: "",
+        contactMethod: "Email",
+        city: "",
+        state: "",
+        propertyType: "",
+        propertyStatus: "",
+        area: null,
+        bedrooms: "",
+        services: [],
+        rooms: [],
+        styles: [],
+        budget: "",
+        startDate: "",
+        timeline: "",
+        scope: "",
+      },
+      c.submissionId,
+    );
+    return Response.json({ ok: true });
+  } catch (err) {
+    console.error("[contact] could not store the message", err);
+    return Response.json(
+      { message: "The atelier's inbox could not be reached just now, so your message was not sent. Please try again in a few minutes." },
+      { status: 503 },
+    );
+  }
 }

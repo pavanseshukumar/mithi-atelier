@@ -3,6 +3,7 @@ import { home } from "@/content/home";
 import { visibleProjects } from "@/content/projects";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
 import { Elevation } from "@/components/drawings/Elevation";
+import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 
@@ -34,7 +35,7 @@ export function FeaturedProjects() {
           <div className="paper-grid col-span-12 bg-white p-[5%] text-espresso md:col-span-7" data-draw>
             <FloorPlan className="w-full" title="A floor plan on the drawing table" />
           </div>
-          <div className="col-span-12 md:col-span-4 md:col-start-9">
+          <div className="col-span-12 md:col-span-5 md:col-start-8">
             <p data-r className="serif text-lead italic">
               On the drawing table.
             </p>
@@ -67,7 +68,10 @@ export function FeaturedProjects() {
                     </div>
                     <div className="col-span-12 md:col-span-4 md:col-start-9">
                       {p.cover ? (
-                        <Photo picture={p.cover} ratio="4 / 3" sizes="30vw" />
+                        <div className="relative">
+                          {p.cover.placeholder && <PlaceholderTag />}
+                          <Photo picture={p.cover} ratio="4 / 3" sizes="30vw" />
+                        </div>
                       ) : (
                         <div className="paper-grid aspect-[4/3] bg-white p-[8%] text-espresso" data-draw>
                           {i % 2 === 0 ? <FloorPlan className="h-full w-full" /> : <Elevation className="h-full w-full" />}

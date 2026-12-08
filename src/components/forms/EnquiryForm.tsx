@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enquiryOptions as o, indianStates } from "@/content/enquiry";
 import { stepSchemas } from "@/lib/enquiry-schema";
+import { leadRef } from "@/content/leads";
 import { cn } from "@/lib/cn";
 import { Chips, Field, Honeypot, inputClass } from "./fields";
 
@@ -65,7 +66,8 @@ const STORAGE_KEY = "mithi-enquiry-draft";
 type Errors = Partial<Record<keyof Data | "files" | "consent" | "form", string>>;
 type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string; id?: string };
 
-export function EnquiryForm({ preselect }: { preselect?: string | null }) {
+/** `budgets` is the owner's current list (getBudgetOptions); without it, the approved defaults. */
+export function EnquiryForm({ preselect, budgets = o.budgets }: { preselect?: string | null; budgets?: string[] }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<Data>(empty);
@@ -87,13 +89,15 @@ export function EnquiryForm({ preselect }: { preselect?: string | null }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) next = { ...empty, ...JSON.parse(saved) };
     } catch {}
+    // a draft saved before the budget ranges changed: ask again rather than send a range we no longer offer
+    if (next.budget && !budgets.includes(next.budget)) next = { ...next, budget: "" };
     const pre = preselect ? o.serviceToRequirements[preselect] : undefined;
     if (pre) next = { ...next, requirements: Array.from(new Set([...next.requirements, ...pre])) };
     // localStorage only exists after hydration; reading it during render would mismatch the server HTML.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(next);
     loaded.current = true;
-  }, [preselect]);
+  }, [preselect, budgets]);
 
   useEffect(() => {
     if (!loaded.current || status.kind === "done") return;
@@ -179,7 +183,7 @@ export function EnquiryForm({ preselect }: { preselect?: string | null }) {
   if (status.kind === "done") {
     return (
       <div ref={topRef} className="scroll-mt-32 py-10" role="status">
-        <p className="label text-taupe">Enquiry received{status.id ? ` · ${status.id}` : ""}</p>
+        <p className="label text-taupe">Enquiry received{status.id ? ` · Reference ${leadRef(status.id)}` : ""}</p>
         <p className="serif mt-6 max-w-[30ch] text-[clamp(2rem,1.4rem+2vw,3.25rem)] leading-[1.1]">
           Thank you, {data.name.split(" ")[0]}.
         </p>
@@ -302,7 +306,7 @@ export function EnquiryForm({ preselect }: { preselect?: string | null }) {
                 name="budget"
                 legend="Approximate interior project budget"
                 hint="This is the overall budget for your interiors (furniture, materials, execution) — not the design fee, which we quote separately."
-                options={o.budgets}
+                options={budgets}
                 value={data.budget}
                 onChange={(v) => set("budget", v as string)}
                 error={errors.budget}

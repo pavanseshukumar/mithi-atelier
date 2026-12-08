@@ -8,7 +8,6 @@ import { Founder } from "@/components/home/Founder";
 import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { OnlinePreview } from "@/components/home/OnlinePreview";
 import { ProcessPreview } from "@/components/home/ProcessPreview";
-import { PullQuote } from "@/components/home/PullQuote";
 import { ClosingCta } from "@/components/home/ClosingCta";
 
 export default function HomePage() {
@@ -17,14 +16,13 @@ export default function HomePage() {
       <Hero />
       <Manifesto />
       <ServicesIndex />
-      <MaterialBoard />
+      {/* <MaterialBoard /> */}
       <QuoteScene />
       <Founder />
       <FeaturedProjects />
       <OnlinePreview />
       <div className="pt-28 md:pt-44" />
       <ProcessPreview />
-      <PullQuote />
       <ClosingCta />
     </Reveals>
   );

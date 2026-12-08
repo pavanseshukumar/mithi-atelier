@@ -20,7 +20,7 @@ const stops = [
  * above it, collecting a jaali star at each place it passes, and the words
  * light up as they are read: every place leaves a little something.
  */
-export function PullQuote({ text = home.pullQuote.text, label = home.pullQuote.label }: { text?: string; label?: string }) {
+export function PullQuote({ text = `${home.quote.first} ${home.quote.second}`, label = home.quote.label }: { text?: string; label?: string }) {
   const root = useRef<HTMLElement>(null);
   const words = text.split(" ");
 
@@ -63,7 +63,7 @@ export function PullQuote({ text = home.pullQuote.text, label = home.pullQuote.l
         </svg>
 
         <figure className="mt-10 text-center md:mt-14">
-          <blockquote className="serif mx-automax-w-[19ch] text-[clamp(2.25rem,1.2rem+3.6vw,5rem)] leading-[1.06] italic">
+          <blockquote className="serif mx-auto max-w-[19ch] text-[clamp(2.25rem,1.2rem+3.6vw,5rem)] leading-[1.06] italic">
             <p>
               {words.map((w, i) => (
                 <span key={i} className="pq-word">

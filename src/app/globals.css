@@ -33,7 +33,7 @@
   --color-white: var(--white);
   --color-line: var(--line);
 
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
   --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
 
   --text-label: 0.75rem;
@@ -87,7 +87,7 @@ h1,
 h2,
 h3,
 .serif {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-playfair), "Playfair Display", Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -169,6 +169,8 @@ img {
   border-radius: 999px;
   overflow: hidden;
   isolation: isolate;
+  /* a button label always reads as one line, at every width */
+  white-space: nowrap;
   transition: color 450ms var(--ease-out), transform 140ms var(--ease-out), border-color 300ms ease;
 }
 .btn::before {
@@ -721,4 +723,54 @@ html.preloading .preloader {
     bottom: 0;
     z-index: 0;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Owner dashboard: a quiet working screen over the site. The public   */
+/* header, footer, intro and cursor are hidden (and out of tab order). */
+/* ------------------------------------------------------------------ */
+body:has(.owner-shell) > :not(main):not(script) {
+  display: none !important;
+}
+.owner-field {
+  width: 100%;
+  border: 1px solid rgb(73 59 48 / 0.22);
+  background: rgb(255 255 255 / 0.7);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.owner-field:focus-visible {
+  border-color: var(--espresso);
+  box-shadow: 0 0 0 1px var(--espresso);
+}
+.owner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--espresso);
+  padding: 0.6rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.owner-btn-solid {
+  background: var(--espresso);
+  color: var(--ivory);
+}
+.owner-btn-solid:hover {
+  background: var(--espresso-deep);
+}
+.owner-btn-line:hover {
+  background: rgb(73 59 48 / 0.08);
+}
+.owner-btn:focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: 2px;
 }

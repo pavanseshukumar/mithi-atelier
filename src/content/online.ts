@@ -16,6 +16,26 @@ export const online = {
     "Modular design",
     "Design documentation for local execution",
   ],
+  /** The same offers, grouped by the stage of the design they belong to. */
+  offerGroups: [
+    {
+      title: "Consult",
+      text: "Understanding you, your home and how you live.",
+      items: ["One-to-one virtual consultations", "Personalised design concepts", "Mood boards"],
+    },
+    {
+      title: "Visualise",
+      text: "Seeing the space before anything is built.",
+      items: ["2D layouts and space planning", "3D visualisations", "Modular design"],
+    },
+    {
+      title: "Specify",
+      text: "Every choice set down, ready for execution.",
+      items: ["Material and colour recommendations", "Furniture and décor recommendations", "Design documentation for local execution"],
+    },
+  ],
+  /** Short facts under the page's opening. */
+  facts: ["Virtual consultations", "2D layouts & 3D visualisations", "Across India"],
   steps: [
     "Submit your project requirements.",
     "Share floor plans, photographs and measurements.",
@@ -26,7 +46,7 @@ export const online = {
   ],
   measurementsNote:
     "Accurate site measurements and local verification may be required before execution.",
-  cta: { label: "Start Your Online Design Journey", href: "/start-your-project?service=online-design-consultation" },
+  cta: { label: "Start Your Online Design Journey", short: "Start Your Journey", href: "/start-your-project?service=online-design-consultation" },
   pictures: [
     images.diningView,
     images.terrazzo,

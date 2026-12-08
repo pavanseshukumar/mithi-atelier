@@ -7,6 +7,7 @@ import { images } from "@/content/images";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PortraitSlot } from "@/components/ui/PortraitSlot";
 import { ClosingCta } from "@/components/home/ClosingCta";
+import { PullQuote } from "@/components/home/PullQuote";
 
 export const metadata: Metadata = {
   title: "About the Atelier & Founder Maidhili Medidi",
@@ -52,7 +53,7 @@ export default function AboutPage() {
 
             <div className="mt-16">
               <h3 data-r className="label text-taupe">
-                Professional credentials
+                {about.credentialsHeading}
               </h3>
               <dl className="mt-5">
                 {about.credentials.map((c) => (
@@ -62,9 +63,30 @@ export default function AboutPage() {
                   </div>
                 ))}
               </dl>
-              <p data-r className="mt-8 text-small text-taupe">
-                Design tools: <span className="text-espresso">{about.tools.join(" · ")}</span>
-              </p>
+            </div>
+
+            {/* The tools she draws and renders with, each on a sheet of drafting paper */}
+            <div className="mt-16">
+              <h3 data-r className="label text-taupe">
+                Design Tools
+              </h3>
+              <ul className="mt-5 grid grid-cols-2 gap-px border border-espresso/15 bg-espresso/15">
+                {about.tools.map((t, i) => (
+                  <li key={t.name} data-r className="paper-grid group relative bg-ivory p-5 sm:p-7">
+                    <div className="flex items-start justify-between gap-3">
+                      <span
+                        aria-hidden
+                        className="serif flex size-11 items-center justify-center rounded-full border border-espresso/35 text-[1.15rem] transition-colors duration-500 group-hover:bg-espresso group-hover:text-ivory"
+                      >
+                        {t.name.charAt(0)}
+                      </span>
+                      <span className="label text-taupe-brand">{String(i + 1).padStart(2, "0")}</span>
+                    </div>
+                    <p className="serif mt-8 text-[clamp(1.35rem,1.1rem+0.8vw,1.75rem)] leading-none">{t.name}</p>
+                    <p className="mt-2 text-small text-taupe">{t.kind}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
@@ -84,21 +106,20 @@ export default function AboutPage() {
                 className={
                   i === 0
                     ? "first-letter:serif first-letter:float-left first-letter:mt-1 first-letter:mr-3 first-letter:text-[4.6rem] first-letter:leading-[0.8]"
-                    : p.length < 60
-                      ? "serif text-lead italic"
-                      : ""
+                    : ""
                 }
               >
                 {p}
               </p>
             ))}
-            <div data-r className="pt-6">
-              <p className="serif text-[2.2rem] italic leading-none">{brand.founder.name}</p>
-              <p className="mt-3 text-small text-taupe">{brand.founder.title}</p>
-            </div>
           </div>
         </div>
       </section>
+
+      {/* Her signature line, after the travels it comes from */}
+      <PullQuote />
+
+
 
       {/* Values */}
       <section aria-labelledby="values-title" className="frame py-28 md:py-44">
@@ -114,6 +135,24 @@ export default function AboutPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+            {/* A personal note, in her own voice and signed */}
+            <section aria-labelledby="note-title" className="bg-white/55 py-28 md:py-40">
+        <div className="frame">
+          <div className="mx-auto max-w-[44rem] text-center">
+            <h2 id="note-title" data-r className="label text-taupe">
+              {about.personalNote.label}
+            </h2>
+            <p data-r className="serif mt-10 text-lead italic">
+              “{about.personalNote.text}”
+            </p>
+            <div data-r className="mt-12">
+              <p className="serif text-[2.2rem] italic leading-none">{brand.founder.name}</p>
+              <p className="mt-3 text-small text-taupe">{brand.founder.title}</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <ClosingCta />

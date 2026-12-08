@@ -19,11 +19,13 @@ npm run typecheck
 Environment:
 
 - `NEXT_PUBLIC_SITE_URL`: the public address, used for canonical URLs, the sitemap and robots.txt.
-- `SHOW_DRAFTS=1`: in development only, shows draft case studies with a "Draft preview" banner.
+- `SHOW_DRAFTS=1`: in development only, shows draft case studies (with placeholder images) and a "Draft preview" banner. `npm run dev:drafts` does the same on any terminal.
+- `OWNER_EMAIL`, `OWNER_PASSWORD_HASH`: the owner dashboard account (see [OWNER-SETUP.md](OWNER-SETUP.md)).
+- `STORAGE_DRIVER`: optional, `netlify` or `file`, to override where leads are stored.
 
 ## Design: "Light through the Jaali"
 
-Ivory stone and espresso ink, with Cormorant Garamond and Manrope. The signature is the jaali, the carved Indian lattice screen. The home page opens on a stone screen set in an arch; scrolling widens the arch and opens the lattice until the visitor stands in the room (`components/home/Hero.tsx`, mask built in `lib/jaali.ts`). Arches frame the inner pages, and the jaali star is the ornament. Architectural drawings (floor plan and elevation) remain the technical layer.
+Ivory stone and espresso ink, with Playfair Display for headings and Manrope for body text. The signature is the jaali, the carved Indian lattice screen. The home page opens on a stone screen set in an arch; scrolling widens the arch and opens the lattice until the visitor stands in the room (`components/home/Hero.tsx`, mask built in `lib/jaali.ts`). Arches frame the inner pages, and the jaali star is the ornament. Architectural drawings (floor plan and elevation) remain the technical layer.
 
 Home page: an arch hero, a manifesto that lights up word by word, a pinned horizontal services reel, **Compose a Mood** (pick a palette and the wall recolours itself), the founder's quote scene, the founder, projects, a Mithi Online marquee, the process and a closing call to action with a magnetic button. Across the site there is a first-visit intro (CSS only), espresso curtain page transitions (`app/template.tsx`), a cursor label on `[data-cursor]` elements, and a footer revealed beneath the page.
 
@@ -36,7 +38,8 @@ All copy lives in typed files in `src/content/`:
 | `site.ts` | brand, **contact settings**, navigation |
 | `home.ts`, `about.ts`, `services.ts`, `online.ts`, `process.ts`, `faq.ts` | page copy |
 | `projects.ts` | case studies |
-| `enquiry.ts` | Start Your Project options |
+| `enquiry.ts` | Start Your Project options, including the approved default budget ranges |
+| `leads.ts` | lead statuses and enquiry sources for the dashboard |
 | `privacy.ts` | privacy policy draft |
 
 Rules built into the site:
@@ -52,7 +55,11 @@ Rules built into the site:
 - `/start-your-project`: six steps with zod validation per step. Answers are saved as a draft in `localStorage`. `?service=<slug>` preselects requirements. It accepts up to 8 PDF/JPG/PNG files of 10 MB each, and the last step is a review screen with explicit consent.
 - `/contact`: a short note form.
 
-The API routes (`/api/enquiries`, `/api/contact`) validate input and apply a honeypot and a rate limit. Until storage exists (Phase 2), they answer `503 storage_not_configured`, and the form explains that nothing was sent.
+The API routes (`/api/enquiries`, `/api/contact`) validate input and apply a honeypot and a rate limit. Each submission is stored as a lead (Netlify Blobs on Netlify, `.data/` locally) and appears in the owner dashboard. The browser's submission id is the lead id, so a retried submission is not stored twice. The budget choice is checked against the owner's current list.
+
+## Owner dashboard
+
+`/owner` is the private dashboard: an overview, the enquiry list (search, filters, CSV export), each enquiry (status, follow-up date, private notes, edits, archive) and settings (budget options). It sits in its own full-screen shell over the site. Every page, action and download checks the session on the server (`src/lib/server/auth.ts`). Storage is in `src/lib/server/store.ts`. Setup: [OWNER-SETUP.md](OWNER-SETUP.md).
 
 ## Structure
 
@@ -66,6 +73,7 @@ Motion attributes: `data-r` (rise in), `data-r-img` (picture opens), `data-draw`
 
 ## Roadmap
 
-- **Phase 1 (this):** the public website, awaiting the owner's approval.
-- **Phase 2:** database, enquiry storage and file uploads, owner login, dashboard (leads, CSV export, content editing).
+- **Phase 1:** the public website.
+- **Phase 1.1 (this):** approved About copy, the founder's quote, shared budget ranges, enquiry storage, owner login and dashboard (leads, follow-ups, CSV export, budget settings).
+- **Phase 2:** content editing from the dashboard.
 - **Phase 3:** Mithi Design Assistant (AI), email notifications, SEO polish.

@@ -11,6 +11,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const env = { ...process.env };
 
+// --drafts: preview draft case studies (same as SHOW_DRAFTS=1), on any shell, Windows included
+const drafts = args.indexOf("--drafts");
+if (drafts !== -1) {
+  args.splice(drafts, 1);
+  env.SHOW_DRAFTS = "1";
+}
+
 function nativeSwcLoads() {
   const triple = `${process.platform}-${process.arch}${process.platform === "win32" ? "-msvc" : process.platform === "linux" ? "-gnu" : ""}`;
   try {

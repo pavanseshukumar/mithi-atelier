@@ -1,4 +1,17 @@
-/** Options for the Start Your Project form. Owner-editable in Phase 2. */
+/** The approved budget ranges (INR). Shared by the enquiry form, the dashboard, lead records and CSV exports. */
+export const defaultBudgets = [
+  "₹3–5 Lakhs",
+  "₹5–8 Lakhs",
+  "₹8–12 Lakhs",
+  "₹12–15 Lakhs",
+  "₹15–18 Lakhs",
+  "₹18–25 Lakhs",
+  "₹25–35 Lakhs",
+  "Above ₹35 Lakhs",
+  "Not decided yet",
+];
+
+/** Options for the Start Your Project form. */
 export const enquiryOptions = {
   contactMethods: ["Email", "Phone call", "WhatsApp"],
   propertyTypes: ["Apartment", "Villa", "Independent house", "Individual room", "Other"],
@@ -51,16 +64,12 @@ export const enquiryOptions = {
     "Eclectic",
     "Not sure yet",
   ],
-  budgets: [
-    "Below ₹3 lakh",
-    "₹3–5 lakh",
-    "₹5–10 lakh",
-    "₹10–20 lakh",
-    "₹20–35 lakh",
-    "₹35–50 lakh",
-    "Above ₹50 lakh",
-    "Not decided yet",
-  ],
+  /**
+   * The approved budget ranges. These are the defaults: the owner can change them in the
+   * dashboard (Settings), and the live list is read with getBudgetOptions() in
+   * src/lib/server/options.ts. Enquiries keep the wording they were submitted with.
+   */
+  budgets: defaultBudgets,
   timelines: ["Within 3 months", "3–6 months", "6–12 months", "More than a year", "Flexible"],
   scope: ["Design only", "Design with execution support", "Not sure yet"],
   /** A service page's enquiry button preselects these requirements. */

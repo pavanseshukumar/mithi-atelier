@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * The closing wordmark: upright Cormorant in one flat tone, standing on the page's bottom edge.
+ * The closing wordmark: upright Playfair Display in one flat tone, standing on the page's bottom edge.
  * When it is uncovered, the whole line rises out of that edge, and it sinks back
  * when it is covered again.
  *
@@ -47,11 +47,11 @@ export function FooterWordmark({ text }: { text: string }) {
 
   return (
     <div ref={ref} className="footer-mark relative mt-12 overflow-hidden select-none md:mt-16" aria-hidden>
-      {/* With Cormorant's metrics a line height of 0.64 puts the baseline on the bottom of the line box,
+      {/* With Playfair Display's metrics (ascent 1.08em, descent 0.25em) a line height of 0.83 puts the baseline on the bottom of the line box,
           so whole capitals sit flush on the edge (the small bottom padding leaves room for the pressed-in
           highlight). The letterpress look itself is in globals.css. */}
-      {/* the line is 8.29em wide: phones size it to the page margins, wider screens to 81% of the width */}
-      <p className="serif text-center text-[10.6vw] leading-[0.64] whitespace-nowrap md:text-[clamp(3.25rem,9.75vw,12rem)]">
+      {/* the line is about 8.7em wide: phones size it to the page margins, wider screens to 81% of the width */}
+      <p className="serif text-center text-[10.1vw] leading-[0.83] whitespace-nowrap md:text-[clamp(3.1rem,9.3vw,11.5rem)]">
         {text}
       </p>
     </div>

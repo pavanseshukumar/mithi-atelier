@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findProject, projects, visibleProjects } from "@/content/projects";
 import { Reveals } from "@/components/motion/Reveals";
+import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { Photo } from "@/components/ui/Photo";
 import { Gallery } from "@/components/ui/Gallery";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
@@ -85,7 +86,10 @@ export default async function ProjectPage({ params }: PageProps<"/portfolio/[slu
 
       <div className="frame">
         {p.cover ? (
-          <Photo picture={p.cover} ratio="21 / 10" reveal={false} preload sizes="100vw" speed={0.05} />
+          <div className="relative">
+            {p.cover.placeholder && <PlaceholderTag />}
+            <Photo picture={p.cover} ratio="21 / 10" reveal={false} preload sizes="100vw" speed={0.05} />
+          </div>
         ) : (
           <div className="paper-grid bg-white p-[6%] text-espresso" data-draw>
             <FloorPlan className="mx-auto w-full max-w-[900px]" title="Placeholder drawing until project imagery is added" />
@@ -147,7 +151,6 @@ export default async function ProjectPage({ params }: PageProps<"/portfolio/[slu
       {[
         ["2D Layouts & Drawings", p.layouts],
         ["3D Visualisations", p.renders],
-        ["Materials & Details", p.details],
         ["Actual Photography", p.photography],
       ].map(([title, g]) =>
         typeof g === "object" && g.items.length > 0 ? (

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { EnquiryFromParams } from "@/components/forms/EnquiryFromParams";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
+import { getBudgetOptions } from "@/lib/server/options";
 
 export const metadata: Metadata = {
   title: "Start Your Project",
@@ -38,11 +40,17 @@ export default function StartYourProjectPage() {
         <div className="col-span-12 lg:col-span-7 lg:col-start-6">
           <div className="border border-espresso/10 bg-white/60 p-6 sm:p-10 md:p-14">
             <Suspense fallback={<EnquiryForm />}>
-              <EnquiryFromParams />
+              <EnquiryWithOptions />
             </Suspense>
           </div>
         </div>
       </div>
     </div>
   );
+}
+
+/** The budget ranges are owner-editable, so they are read for each visit. */
+async function EnquiryWithOptions() {
+  await connection();
+  return <EnquiryFromParams budgets={await getBudgetOptions()} />;
 }

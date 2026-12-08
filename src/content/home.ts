@@ -53,15 +53,12 @@ export const home = {
       images.sofaSideTable,
     ],
   },
+  /** The founder's signature line (approved), in two halves for the quote scene. Also set on About. */
   quote: {
-    house: "Civil Engineering taught me how to build a house.",
-    home: "Interior Design taught me how to make it a home.",
-    picture: images.livingModern,
-  },
-  /** CONFIRM WITH THE FOUNDER before launch: her words, quoted. */
-  pullQuote: {
+    first: "Every place I visit leaves a little something",
+    second: "in the spaces I design.",
     label: "In Her Words",
-    text: "Every place I visit leaves a little something in the spaces I design.",
+    picture: images.livingModern,
   },
   cta: {
     heading: "Every Home Begins with a Story.",
@@ -76,7 +73,7 @@ export const home = {
     ],
     secondary: { label: "Have a question first?", href: "/contact" },
     notes: ["Personalised consultations", "2D layouts & 3D visualisations", "Online across India"],
-    picture: images.livingLakeView,
+    picture: images.suiteSeaView,
     caption: "Drawn first. Lived in after.",
   },
 };

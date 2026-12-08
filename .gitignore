@@ -42,3 +42,6 @@ next-env.d.ts
 
 # design inspector output
 /.taste-skill/inspect*
+
+# owner dashboard data in local development
+/.data/

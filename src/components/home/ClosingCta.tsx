@@ -2,13 +2,13 @@ import Link from "next/link";
 import { home } from "@/content/home";
 import type { Picture } from "@/content/site";
 import { Star } from "@/components/ui/Marquee";
-import { Photo } from "@/components/ui/Photo";
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 
 type Props = {
   heading?: string;
   text?: string;
-  button?: { label: string; href: string };
+  button?: { label: string; href: string; short?: string };
   label?: string;
   prompts?: { title: string; text: string }[];
   secondary?: { label: string; href: string } | null;
@@ -29,9 +29,9 @@ function Heading({ text }: { text: string }) {
 }
 
 /**
- * The closing invitation. On the left, the story we ask for; on the right, an
- * arched window onto a room, set out on the sheet with its construction lines
- * and dimensions — the drawing first, then the home.
+ * The closing invitation. On the left, the story we ask for; on the right, a room
+ * seen through the atelier's arch, as tall as the invitation, with a caption card
+ * laid against it — the drawing first, then the home.
  */
 export function ClosingCta({
   heading = home.cta.heading,
@@ -65,7 +65,7 @@ export function ClosingCta({
           </p>
         </div>
 
-        <div className="grid-12 mt-14 items-center gap-y-20 md:mt-20">
+        <div className="grid-12 mt-14 items-center gap-y-20 md:mt-20 lg:items-stretch">
           {/* the invitation */}
           <div className="col-span-12 lg:col-span-7 xl:col-span-6">
             <h2 id="cta-title" data-r className="max-w-[13ch] text-[clamp(3rem,1.4rem+5vw,7rem)] leading-[0.95]">
@@ -97,7 +97,7 @@ export function ClosingCta({
 
             <div data-r className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
               {/* phones: the full measure, its label kept to one line */}
-              <Button href={button.href} className="w-full whitespace-nowrap max-[379px]:gap-3 max-[379px]:px-5 max-[379px]:tracking-[0.1em] sm:w-auto">
+              <Button href={button.href} short={button.short} className="w-full whitespace-nowrap max-[379px]:gap-3 max-[379px]:px-5 max-[379px]:tracking-[0.1em] sm:w-auto">
                 {button.label}
               </Button>
               {secondary && (
@@ -111,53 +111,35 @@ export function ClosingCta({
             </div>
           </div>
 
-          {/* the arched window, on the drawing sheet */}
-          <div className="relative col-span-12 sm:col-span-10 sm:col-start-2 md:col-span-8 md:col-start-3 lg:col-span-5 lg:col-start-8 xl:col-span-5 xl:col-start-8">
-            <Star className="star-spin pointer-events-none absolute top-[42%] left-1/2 -z-10 size-[150%] -translate-x-1/2 -translate-y-1/2 text-stone/30" />
-
-            <div className="relative mx-auto w-[78%] max-w-[440px]">
-              {/* plaster surround */}
-              <div className="rounded-t-full bg-[linear-gradient(160deg,#e3d9c9,#d3c6b1)] p-[clamp(10px,1.1vw,18px)] pb-0 shadow-[inset_1px_1px_0_rgb(255_255_255/0.55),0_40px_60px_-36px_rgb(58_47_38/0.45)]">
-                <div className="overflow-hidden rounded-t-full shadow-[inset_0_0_0_1px_rgb(40_28_18/0.16)]">
-                  <Photo picture={picture} ratio="4 / 5" sizes="(min-width: 1024px) 34vw, 70vw" speed={0.08} />
+          {/* the room, in the atelier's arch: as tall as the invitation beside it */}
+          <div className="relative col-span-12 sm:col-span-10 sm:col-start-2 md:col-span-8 md:col-start-3 lg:col-span-5 lg:col-start-8 lg:self-stretch">
+            <div className="relative mx-auto h-full max-w-[460px] lg:mr-0 lg:max-w-none lg:pl-[10%]">
+              <div className="relative h-full p-3">
+                {/* the fine outline arch the inner pages open with */}
+                <div className="absolute inset-0 rounded-t-[999px] border border-b-0 border-espresso/30" aria-hidden />
+                <div className="photo-grade relative aspect-[4/5] overflow-hidden rounded-t-[999px] lg:aspect-auto lg:h-full lg:min-h-[560px]" data-r-img>
+                  <div className="absolute -inset-y-[8%] inset-x-0" data-speed="0.06">
+                    <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1024px) 36vw, 80vw" className="object-cover object-[38%_50%]" />
+                  </div>
                 </div>
+                {/* keystone */}
+                <span className="absolute top-0 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-espresso/30 bg-ivory text-taupe-brand" aria-hidden>
+                  <Star className="size-4" />
+                </span>
               </div>
-              {/* sill */}
-              <div className="h-3 -mx-[6%] bg-[linear-gradient(180deg,#d8ccb9,#c9bdae)] shadow-[0_14px_24px_-14px_rgb(58_47_38/0.5)]" aria-hidden />
 
-              {/* construction lines and dimensions, drawn as it enters */}
-              <svg
-                viewBox="-60 -40 520 620"
-                className="drawing pointer-events-none absolute top-[-8%] left-[-15%] h-[124%] w-[130%] text-espresso"
-                data-draw
-                aria-hidden
+              {/* the caption, laid against the picture like a card on the drawing table */}
+              <div
+                data-r
+                className="absolute bottom-10 left-0 max-w-[17rem] max-sm:bottom-6 max-sm:max-w-none max-sm:px-5 max-sm:py-4 border border-espresso/10 bg-ivory/95 px-6 py-5 shadow-[0_24px_50px_-28px_rgb(58_47_38/0.55)] backdrop-blur-sm max-lg:-left-2 sm:max-lg:-left-8"
               >
-                {/* outer arch, offset */}
-                <path className="ln ln-fine" d="M-22 512 V200 A222 222 0 0 1 422 200 V512" />
-                {/* centre line and spring line */}
-                <path className="ln ln-dim" d="M200 -30 V560" strokeDasharray="6 5" />
-                <path className="ln ln-dim" d="M-46 200 H446" strokeDasharray="6 5" />
-                {/* width dimension */}
-                <path className="ln ln-dim" d="M0 548 H400 M0 538 V558 M400 538 V558 M-6 554 L6 542 M394 554 L406 542" />
-                {/* height dimension */}
-                <path className="ln ln-dim" d="M446 0 V512 M436 0 H456 M436 512 H456 M440 6 L452 -6 M440 518 L452 506" />
-                {/* radius */}
-                <path className="ln ln-dim" d="M200 200 L341 59" />
-                <text className="txt" x="200" y="578" textAnchor="middle">
-                  Your Story · to Scale
-                </text>
-                <text className="txt" x="464" y="260" transform="rotate(90 464 260)" textAnchor="middle">
-                  Made to Measure
-                </text>
-                <text className="txt" x="262" y="122" transform="rotate(-45 262 122)" textAnchor="middle">
-                  R
-                </text>
-              </svg>
+                <p className="label flex items-center gap-2.5 whitespace-nowrap text-taupe">
+                  <span className="h-px w-5 bg-taupe-brand" aria-hidden />
+                  Your story · to scale
+                </p>
+                <p className="serif mt-3 text-[1.2rem] leading-snug italic sm:text-[1.45rem]">{caption}</p>
+              </div>
             </div>
-
-            <p data-r className="serif mt-20 text-center text-[1.375rem] text-taupe italic">
-              {caption}
-            </p>
           </div>
         </div>
 

@@ -133,6 +133,8 @@ export type Package = {
   bestFor: string;
   price: string | null; // hidden while null
   visible: boolean;
+  /** Set apart as the atelier's signature offer. */
+  featured?: boolean;
 };
 
 export const packages: Package[] = [
@@ -189,6 +191,7 @@ export const packages: Package[] = [
     bestFor: "Best suited for full-home interiors and comprehensive residential projects.",
     price: null,
     visible: true,
+    featured: true,
   },
 ];
 

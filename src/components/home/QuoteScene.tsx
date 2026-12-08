@@ -68,8 +68,8 @@ export function QuoteScene() {
         <div className="grid-12 w-full items-center gap-y-12 py-28 lg:py-0">
           <blockquote className="col-span-12 lg:col-span-6">
             <p className="serif text-[clamp(2rem,1.2rem+2.6vw,3.6rem)] leading-[1.08]">
-              <span className="qs-house block">{quote.house}</span>
-              <span className="qs-home mt-4 block italic">{quote.home}</span>
+              <span className="qs-house block">{quote.first}</span>
+              <span className="qs-home mt-4 block italic">{quote.second}</span>
             </p>
             <footer className="mt-10">
               <p className="font-medium">— {brand.founder.name}</p>

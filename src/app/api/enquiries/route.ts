@@ -1,12 +1,10 @@
 import { enquiryOptions as o } from "@/content/enquiry";
 import { enquirySchema } from "@/lib/enquiry-schema";
 import { clientKey, rateLimited } from "@/lib/rate-limit";
+import { getBudgetOptions } from "@/lib/server/options";
+import { createLead, saveLeadFiles, updateLead } from "@/lib/server/leads";
 
-/**
- * Start Your Project submissions.
- * Phase 1: validates everything, then answers 503 because storage is not
- * configured yet. Phase 2 stores the enquiry and its files and returns its id.
- */
+/** Start Your Project submissions: validated, then stored as a lead for the owner dashboard. */
 export async function POST(req: Request) {
   if (rateLimited(clientKey(req))) {
     return Response.json({ message: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
@@ -46,12 +44,52 @@ export async function POST(req: Request) {
     }
   }
 
-  return Response.json(
-    {
-      code: "storage_not_configured",
-      message:
-        "Thank you — your answers are complete, but the atelier's enquiry inbox is still being set up, so nothing was sent. Your answers are saved on this device; please try again soon.",
-    },
-    { status: 503 },
-  );
+  const e = parsed.data;
+  if (!(await getBudgetOptions()).includes(e.budget)) {
+    return Response.json(
+      { message: "Some answers need another look.", issues: [{ path: "budget", message: "Please choose your budget again: the ranges have been updated." }] },
+      { status: 422 },
+    );
+  }
+
+  const label = Object.fromEntries(o.requirements.map((r) => [r.value, r.label]));
+  try {
+    const { created, id } = await createLead(
+      {
+        source: "Start Your Project form",
+        name: e.name,
+        email: e.email,
+        phone: e.phone,
+        whatsapp: e.whatsapp ?? "",
+        contactMethod: e.contactMethod,
+        city: e.city,
+        state: e.state,
+        propertyType: e.propertyType,
+        propertyStatus: e.propertyStatus,
+        area: typeof e.size === "number" ? e.size : null,
+        bedrooms: e.bedrooms ?? "",
+        services: e.requirements.map((r) => label[r] ?? r),
+        rooms: e.rooms ?? [],
+        styles: e.styles ?? [],
+        budget: e.budget,
+        startDate: e.startDate ?? "",
+        timeline: e.timeline ?? "",
+        scope: e.scope ?? "",
+        notes: e.notes ?? "",
+      },
+      e.submissionId,
+    );
+    // a retry of a submission that already arrived is answered the same way, and stores nothing new
+    if (created && files.length) await updateLead(id, { files: await saveLeadFiles(id, files) });
+    return Response.json({ ok: true, enquiryId: id }, { status: created ? 201 : 200 });
+  } catch (err) {
+    console.error("[enquiries] could not store the enquiry", err);
+    return Response.json(
+      {
+        message:
+          "Your answers are complete, but the atelier's inbox could not be reached just now, so nothing was sent. Your answers are saved on this device; please try again in a few minutes.",
+      },
+      { status: 503 },
+    );
+  }
 }

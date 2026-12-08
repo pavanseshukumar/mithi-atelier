@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { services } from "@/content/services";
-import { settings } from "@/content/site";
 import { Reveals } from "@/components/motion/Reveals";
 import { images } from "@/content/images";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import { Packages } from "@/components/ui/Packages";
+import { WhereWeWork } from "@/components/ui/WhereWeWork";
 import { Faq } from "@/components/ui/Faq";
 import { ClosingCta } from "@/components/home/ClosingCta";
 
@@ -76,7 +75,9 @@ export default function ServicesPage() {
                 </p>
               )}
               <div data-r className="mt-10">
-                <Button href={`/start-your-project?service=${s.slug}`}>Enquire about this service</Button>
+                <Button href={`/start-your-project?service=${s.slug}`} short="Make an Enquiry">
+                  Enquire about this service
+                </Button>
               </div>
             </div>
           </div>
@@ -85,28 +86,7 @@ export default function ServicesPage() {
 
       <Packages />
 
-      <section aria-labelledby="locations-title" className="frame py-28 md:py-40">
-        <div className="grid-12 gap-y-8">
-          <h2 id="locations-title" data-r className="col-span-12 text-h2 lg:col-span-5">
-            Where We Work
-          </h2>
-          <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-            <p data-r className="serif text-lead">
-              {settings.locationsStatement.split(/(?<=\.) /)[0]}
-            </p>
-            <p data-r className="mt-6 text-espresso/85">
-              {settings.locationsStatement.split(/(?<=\.) /).slice(1).join(" ")}
-            </p>
-            <p data-r className="mt-8">
-              Prefer to work remotely?{" "}
-              <Link href="/mithi-online" className="text-link">
-                Discover Mithi Online
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      </section>
+      <WhereWeWork />
 
       <Faq />
       <ClosingCta />

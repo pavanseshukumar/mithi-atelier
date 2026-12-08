@@ -8,30 +8,28 @@ export const about = {
       "Rather than following a single design style, we explore what makes each client and each home unique.",
     ],
   },
+  /** Approved wording (Phase 1.1). */
   founder: {
     heading: "Meet the Founder",
     paragraphs: [
-      "With a BTech in Civil Engineering from GMR Institute of Technology (GMRIT) and an MSc in Interior Design from JD School of Design, Maidhili brings together technical understanding, creative intuition and a deeply personal approach to designing spaces.",
-      "With over three years of professional experience, including her role as Senior Interior Designer – Sales at Livspace, she has developed expertise in residential interiors, modular design, space planning, client consultations, budget planning and project coordination.",
-      "Her professional journey has been recognised with the Sales Excellence Award in 2025 and multiple Space Transformer Awards for achieving the highest monthly sales across 2024 and 2025.",
-      "Beyond her professional experience, Maidhili draws inspiration from art, nature, people, materials, travel, cultures and traditions. She is fascinated not only by how a space looks, but also by how it feels and how it influences the everyday lives of those who inhabit it.",
-      "Her design philosophy brings together contemporary elegance, functionality, cultural influences and personal expression.",
-      "S.V. MITHI ATELIER was founded with the belief that every individual has a story, and their home should be a reflection of it.",
+      "With a background in Civil Engineering and a Master's in Interior Design, Maidhili brings together technical understanding, creative intuition and a thoughtful approach to residential interiors.",
+      "Her design philosophy is rooted in understanding people, their lifestyles and their stories, creating spaces that are not only beautiful but deeply personal.",
     ],
   },
   story: {
-    heading: "From Building Houses to Creating Homes",
+    heading: "Beyond Design — The Founder's Story",
     paragraphs: [
-      "My journey into interior design began while studying Civil Engineering. As I learnt how buildings were constructed, I became increasingly curious about what transformed those structures into meaningful living spaces.",
-      "Walls and foundations create a house, but it is the thoughtful arrangement of furniture, colours, lighting, materials, functionality and personal touches that truly makes it a home.",
-      "This curiosity led me to pursue a Master's in Interior Design, where I discovered my passion for translating ideas into spaces. From exploring design software and experimenting with materials to understanding people's preferences and visualising their dream homes, I found joy in every stage of the creative process.",
-      "My professional journey at Livspace further strengthened this passion. Working closely with clients taught me that interior design is as much about listening and understanding as it is about creativity. One of the most rewarding aspects of my work has always been witnessing the happiness and satisfaction of clients when their vision comes to life.",
-      "Over time, I developed the confidence and desire to create something of my own — a design atelier where I could connect more personally with clients, explore ideas freely and create spaces that genuinely reflect the people who live in them.",
-      "That vision became S.V. MITHI ATELIER.",
-      "For me, design is not about imposing a particular style. It is about understanding individual stories, respecting traditions, embracing personalities and bringing together aesthetics and functionality in a meaningful way.",
-      "I want every space I design to feel like an extension of the people who call it home.",
+      "Born and raised in the suburbs of Visakhapatnam, Maidhili finds her sense of calm and inspiration by the sea. Her professional journey in Bengaluru shaped her adaptability, creativity and appreciation for diverse cultures.",
+      "From the beaches of Goa and the lush Western Ghats to Rajasthan's sand dunes, Switzerland's valleys, Norway's fjords and the vibrant cities of Berlin, Paris, Milan, Rome and London, her travels have shaped the way she experiences spaces, materials and cultures.",
+      "These experiences enrich her design perspective, bringing global inspiration into homes while keeping them rooted in the individuality of the people who live in them.",
     ],
   },
+  /** In the founder's own voice, signed. */
+  personalNote: {
+    label: "A Personal Note from the Founder",
+    text: "S.V. MITHI ATELIER was born from my desire to connect more personally with clients and create homes that reflect who they are, how they live and what they love.",
+  },
+  credentialsHeading: "Qualifications & Experience",
   credentials: [
     { label: "BTech in Civil Engineering", detail: "GMR Institute of Technology" },
     { label: "MSc in Interior Design", detail: "JD School of Design" },
@@ -40,7 +38,13 @@ export const about = {
     { label: "Sales Excellence Award", detail: "2025" },
     { label: "Multiple Space Transformer Awards", detail: "2024 and 2025" },
   ],
-  tools: ["AutoCAD", "SketchUp", "Enscape", "V-Ray"],
+  /** The software she designs with; "kind" says what each tool is. */
+  tools: [
+    { name: "AutoCAD", kind: "2D drafting" },
+    { name: "SketchUp", kind: "3D modelling" },
+    { name: "Enscape", kind: "Real-time rendering" },
+    { name: "V-Ray", kind: "Photorealistic rendering" },
+  ],
   values: [
     {
       title: "Personal Before Beautiful",
