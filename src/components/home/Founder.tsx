@@ -8,7 +8,7 @@ export function Founder() {
   return (
     <section aria-labelledby="founder-title" className="frame py-28 md:py-44">
       <div className="grid-12 items-center gap-y-14">
-        <div className="col-span-10 sm:col-span-7 lg:col-span-5">
+        <div className="col-span-12 sm:col-span-7 lg:col-span-5">
           <PortraitSlot portrait={founder.portrait} />
         </div>
         <div className="col-span-12 lg:col-span-6 lg:col-start-7">

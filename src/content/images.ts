@@ -2,9 +2,9 @@ import type { Picture } from "./site";
 
 /**
  * The site's picture library: openly licensed photographs of contemporary
- * homes and materials, from Wikimedia Commons. They set the atmosphere
+ * homes and materials, from Wikimedia Commons and Unsplash. They set the atmosphere
  * and are never presented as the atelier's own projects. Credits are listed on
- * /credits (required for the CC BY and CC BY-SA pictures).
+ * /credits (required for the CC BY and CC BY-SA pictures; given for the rest as a courtesy).
  *
  * Replace them with the atelier's own photographs as they become available.
  */
@@ -18,10 +18,23 @@ const img = (
   credit: { title: string; creator: string; license: string; page: string },
 ): Credited => ({ src: `/images/${file}`, width, height, alt, ...credit });
 
+/** A photograph from Unsplash (free to use under the Unsplash License), credited to its photographer. */
+const unsplash = (creator: string, id: string) => ({
+  title: `Photograph by ${creator}`,
+  creator,
+  license: "Unsplash License",
+  page: `https://unsplash.com/photos/${id}`,
+});
+
 export const images = {
   livingLakeView: img("living-lake-view.jpg", 2200, 1468, "A modern living room with floor-to-ceiling windows opening onto trees and a lake", {"title":"Modern living room with large windows showing view of trees and lake in daylight","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Modern_living_room_with_large_windows_showing_view_of_trees_and_lake_in_daylight.jpg"}),
-  pendantLights: img("pendant-lights.jpg", 1469, 2200, "Slim black pendant lights glowing beneath a slatted wooden ceiling", {"title":"Modern pendant lights illuminate minimalist interior design in stylish dining area during evening hours","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Modern_pendant_lights_illuminate_minimalist_interior_design_in_stylish_dining_area_during_evening_hours.jpg"}),
-  headboardDetail: img("headboard-detail.jpg", 1469, 2200, "An upholstered headboard in teal and tan panels against a geometric wall", {"title":"Stylish bedroom interior featuring a unique headboard design with geometric patterns and elegant bedding decor","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Stylish_bedroom_interior_featuring_a_unique_headboard_design_with_geometric_patterns_and_elegant_bedding_decor.jpg"}),
+  livingMarbleLounge: img("living-marble-wall.jpg", 1470, 1837, "A softly lit living room with a book-matched marble wall, a low charcoal sofa and full-height curtains", unsplash("Andy Chiu", "MfbQOer86JI")),
+  chairPanelledWall: img("chair-panelled-wall.jpg", 1467, 2200, "A white leather lounge chair beside a chrome side table, against panelled ivory walls", unsplash("Franco Debartolo", "R3C91BqtJ7M")),
+  livingBeamedArches: img("living-beamed-arches.jpg", 1650, 2200, "A tall living room with timber beams, a fireplace and a pair of arched windows", unsplash("Collov Home Design", "H-1j_s0dhCw")),
+  livingOpenTerrace: img("living-open-terrace.jpg", 2200, 1399, "A wide living room with ivory sofas and black velvet chairs, opening onto a planted terrace", unsplash("Alberto Castillo Q.", "mx4mSkK9zeo")),
+  kitchenIslandOpen: img("kitchen-island-open.jpg", 2200, 1467, "An open-plan kitchen with a white stone island, flowing into a living area with a fireplace", unsplash("Zac Gudakov", "UPbYh3A5cdg")),
+  loungeDarkGold: img("lounge-dark-gold.jpg", 2200, 1228, "A dark lounge with a low black sofa, globe pendants and gold-toned artworks", unsplash("Joao Vitor Torres", "7-9QPJAB6es")),
+  consoleStyled: img("console-styled.jpg", 1467, 2200, "A sculpted pale-blue console styled with books, eucalyptus and woven lanterns, before a sunlit window seat", unsplash("Toa Heftiba", "m7r1BVoWTAk")),
   livingModern: img("living-modern.jpg", 2200, 1468, "A living room with a tan sofa, a low walnut table and tall windows", {"title":"Modern living room with stylish furniture and a view of the outdoors in a cozy apartment setting","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg"}),
   diningTeal: img("dining-teal.jpg", 1469, 2200, "A dining table laid for a meal, with teal velvet chairs and slatted wood behind", {"title":"Dining table set for an indoor meal in a contemporary styled room with wooden accents","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Dining_table_set_for_an_indoor_meal_in_a_contemporary_styled_room_with_wooden_accents.jpg"}),
   vanityMirror: img("vanity-mirror.jpg", 1469, 2200, "A floating oak vanity beneath a round mirror", {"title":"Modern wooden vanity with round mirror in minimalistic interior design","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Modern_wooden_vanity_with_round_mirror_in_minimalistic_interior_design.jpg"}),
@@ -41,11 +54,7 @@ export const images = {
     license: "CC0",
     page: "https://commons.wikimedia.org/wiki/File:Open_bedroom_window_in_Paris.jpg",
   }),
-  livingLakesideWood: img("living-lakeside-wood.jpg", 2200, 1466, "A living room lined in weathered timber, with deep sofas before a wall of glass onto a lake", {"title":"Lake St Clair (Unsplash)","creator":"Simon Rae","license":"CC0","page":"https://commons.wikimedia.org/wiki/File:Lake_St_Clair_(Unsplash).jpg"}),
-  openPlanFlat: img("open-plan-flat.jpg", 2200, 1467, "An open-plan flat with oak floors, tall windows, a low sofa and a rug", {"title":"Flat in Budapest (Unsplash)","creator":"David Hellmann","license":"CC0","page":"https://commons.wikimedia.org/wiki/File:Flat_in_Budapest_(Unsplash).jpg"}),
-  hallwayMarbleWood: img("hallway-marble-wood.jpg", 2200, 1468, "A hallway with polished marble floors, timber slats and a skylight", {"title":"Bright hallway in a modern building showcasing wood and marble design elements","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Bright_hallway_in_a_modern_building_showcasing_wood_and_marble_design_elements.jpg"}),
   wardrobeLit: img("wardrobe-lit.jpg", 1469, 2200, "A built-in wooden wardrobe lit from within, with brass hangers", {"title":"Empty wooden wardrobe closeup","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Empty_wooden_wardrobe_closeup.jpg"}),
-  walnutShelves: img("walnut-shelves.jpg", 1469, 2200, "Walnut shelving with books, a sculpture and dried branches", {"title":"Modern interior design featuring wooden shelves and decorative elements","creator":"Shixart1985","license":"CC BY 2.0","page":"https://commons.wikimedia.org/wiki/File:Modern_interior_design_featuring_wooden_shelves_and_decorative_elements.jpg"}),
   kitchenWhite: img("kitchen-white.jpg", 2200, 1461, "A white kitchen with a stone island, black pendant lights and bar stools", {"title":"Kitchen (Unsplash)","creator":"Naomi Hébert","license":"CC0","page":"https://commons.wikimedia.org/wiki/File:Kitchen_(Unsplash).jpg"}),
   sandstone: img("sandstone.jpg", 1800, 1350, "Honey sandstone with soft banded veining", {"title":"Sandstone Texture (2650399847)","creator":"cogdogblog","license":"CC0","page":"https://commons.wikimedia.org/wiki/File:Sandstone_Texture_(2650399847).jpg"}),
   brassBrushed: img("brass-brushed.jpg", 2000, 2000, "Brushed brass with a soft horizontal grain", {"title":"Brushed brass paint (Apollo 11) interior","creator":"NASA / Smithsonian Institution","license":"CC0","page":"https://commons.wikimedia.org/wiki/File:Brushed_brass_paint_(Apollo_11)_interior.png"}),

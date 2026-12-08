@@ -35,7 +35,12 @@ export function OnlinePreview() {
             ))}
           </ul>
           <div data-r className="mt-10">
-            <Button href={online.cta.href} variant="ivory">
+            {/* phones: the full measure, its label kept to one line */}
+            <Button
+              href={online.cta.href}
+              variant="ivory"
+              className="w-full whitespace-nowrap max-[379px]:gap-3 max-[379px]:px-5 max-[379px]:tracking-[0.1em] sm:w-auto"
+            >
               {online.cta.label}
             </Button>
           </div>
@@ -50,20 +55,21 @@ export function OnlinePreview() {
             <div className="absolute right-0 bottom-[6%] w-[48%]">
               <Photo picture={online.pictures[1]} ratio="1 / 1" sizes="25vw" speed={-0.05} />
             </div>
-            <div data-r className="absolute top-[8%] right-[2%] w-[36%] bg-ivory p-4 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)]">
+            {/* phones: a chip beside each name, down the card; wider screens: a 2 × 2 grid of swatches */}
+            <div data-r className="absolute top-[8%] right-0 w-[44%] bg-ivory p-3 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)] sm:right-[2%] sm:w-[36%] sm:p-4">
               <p className="label text-taupe">Palette</p>
-              <ul className="mt-3 grid grid-cols-2 gap-2">
+              <ul className="mt-2.5 grid grid-cols-1 gap-2 sm:mt-3 sm:grid-cols-2">
                 {swatches.map((s) => (
-                  <li key={s.hex}>
-                    <span className="block aspect-square border border-espresso/10" style={{ background: s.hex }} />
-                    <span className="mt-1 block text-[0.75rem] leading-tight">{s.name}</span>
+                  <li key={s.hex} className="flex items-center gap-2 sm:block">
+                    <span className="block size-4 shrink-0 border border-espresso/10 sm:aspect-square sm:size-auto" style={{ background: s.hex }} />
+                    <span className="block text-[0.75rem] leading-tight sm:mt-1">{s.name}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div data-r className="absolute bottom-0 left-[8%] w-[40%] bg-ivory p-4 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)]">
+            <div data-r className="absolute bottom-0 left-[4%] w-[50%] bg-ivory p-3 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)] sm:left-[8%] sm:w-[40%] sm:p-4">
               <p className="label text-taupe">In a session</p>
-              <ul className="serif mt-2 space-y-0.5 text-[1.125rem] leading-snug">
+              <ul className="serif mt-2 space-y-0.5 text-[1rem] leading-snug sm:text-[1.125rem]">
                 <li>Layout options</li>
                 <li>Material samples</li>
                 <li>Lighting moods</li>

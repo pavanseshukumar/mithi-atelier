@@ -19,9 +19,10 @@ const CLIP = {
 const ARCH_VARS = ["--t", "--rs", "--l", "--bt", "--rad", "--clip", "--clip-hidden"];
 
 /**
- * On phones the arch is fitted to the space left above the opening copy, so
- * the two never overlap however short the screen is. It narrows when it must
- * so it keeps the proportions of an arch. Returns the starting clip, in px.
+ * Below desktop the arch is fitted to the space left above the opening copy, so
+ * the two never overlap however short the screen is. On phones it always spans the
+ * full text measure, lined up with the page margins and the copy beneath.
+ * On tablets it keeps the slimmer proportions of an arch. Returns the starting clip, in px.
  */
 function fitPhoneArch(hero: HTMLElement): string | null {
   if (window.matchMedia("(min-width: 1024px)").matches) {
@@ -34,11 +35,17 @@ function fitPhoneArch(hero: HTMLElement): string | null {
   const H = stage.clientHeight;
   const W = stage.clientWidth;
   const top = Math.max(92, H * 0.11); // clear of the header
-  const h = Math.max(120, copy.offsetTop - 24 - top);
-  const w = Math.min(W * 0.9, h * 0.86);
+  // down to just above the heading: the eyebrow line is set over the foot of the window itself
+  const h = Math.max(120, copy.offsetTop - 22 - top);
+  const phone = W < 640;
+  const margin = parseFloat(getComputedStyle(copy).paddingLeft) || 20;
+  // phones: always the full measure, the same width the page first paints, so it never shrinks
+  // after load; tablets keep the slimmer proportions of an arch
+  const w = phone ? W - 2 * margin : Math.min(W * 0.9, h * 0.86);
   const side = (W - w) / 2;
   const bottom = H - top - h;
-  const r = w / 2;
+  // the crown is a half circle; only on an extremely short screen does it flatten to fit
+  const r = Math.min(w / 2, h);
   const clip = `inset(${top}px ${side}px ${bottom}px ${side}px round ${r}px ${r}px 0px 0px)`;
   const vars: Record<string, string> = {
     "--t": `${top}px`,
@@ -52,6 +59,24 @@ function fitPhoneArch(hero: HTMLElement): string | null {
   Object.entries(vars).forEach(([k, v]) => hero.style.setProperty(k, v));
   return clip;
 }
+
+/**
+ * The same fit, run inline the moment the hero's markup has arrived, before the page first paints
+ * and long before the scripts load. It leaves its numbers on <html> as --hero-*, which the
+ * stylesheet's arch prefers over its own estimate, so the arch rises in at its final size instead of
+ * correcting itself once the page has loaded. Keep in step with fitPhoneArch above.
+ */
+const PRE_FIT = `(function(){try{
+var s=document.currentScript,hero=s&&s.closest(".hero");if(!hero||matchMedia("(min-width: 1024px)").matches)return;
+var copy=hero.querySelector(".hero-copy"),stage=copy&&copy.offsetParent;if(!stage)return;
+var H=stage.clientHeight,W=stage.clientWidth,top=Math.max(92,H*0.11),h=Math.max(120,copy.offsetTop-22-top);
+var m=parseFloat(getComputedStyle(copy).paddingLeft)||20,w=W<640?W-2*m:Math.min(W*0.9,h*0.86);
+var side=(W-w)/2,bottom=H-top-h,r=Math.min(w/2,h),d=document.documentElement.style,px=function(v){return v+"px"};
+var round=" round "+px(r)+" "+px(r)+" 0px 0px)";
+d.setProperty("--hero-t",px(top));d.setProperty("--hero-side",px(side));d.setProperty("--hero-bt",px(bottom));d.setProperty("--hero-rad",px(r));
+d.setProperty("--hero-clip","inset("+px(top)+" "+px(side)+" "+px(bottom)+" "+px(side)+round);
+d.setProperty("--hero-clip-hidden","inset("+px(H-bottom)+" "+px(side)+" "+px(bottom)+" "+px(side)+round);
+}catch(e){}})()`;
 
 /**
  * The signature scene. A carved stone screen stands in an arch; the room is
@@ -91,9 +116,8 @@ export function Hero() {
             scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.9, invalidateOnRefresh: true },
           });
           tl.fromTo(q(".hero-window"), { clipPath: start }, { clipPath: open, duration: 1, ease: "power2.inOut" }, 0)
-            .fromTo(q(".hero-frame"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.18 }, 0)
-            .fromTo(q(".hero-surround"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.5, ease: "power1.in" }, 0)
-            .fromTo(q(".hero-copy, .hero-cue"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -90, duration: 0.45 }, 0)
+            .fromTo(q(".hero-copy, .hero-cue, .hero-eyebrow"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -90, duration: 0.45 }, 0)
+            .fromTo(q(".hero-scrim"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3 }, 0)
             .fromTo(q(".hero-stone"), { "--s": tile }, { "--s": tile * 3.2, duration: 1, ease: "power1.in" }, 0)
             .to(q(".hero-stone"), { "--s": 520, duration: 1, ease: "power3.in" }, 1)
             .to(q(".hero-stone"), { autoAlpha: 0, duration: 0.25 }, 1.75)
@@ -101,6 +125,30 @@ export function Hero() {
             .fromTo(q(".hero-shade"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 1.6)
             .fromTo(q(".hero-after > *"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.08 }, 1.7)
             .to({}, { duration: 0.35 });
+
+          // The arch's border (plaster frame and edge shadow) is a state, not part of the scrub: it
+          // leaves the moment the room starts to open and returns only once the arch has fully closed
+          // again. It follows the timeline's own (smoothed) progress, i.e. what is on screen, so it
+          // never lags behind or creeps in with the scroll.
+          const border = q(".hero-surround, .hero-frame");
+          let shown = true;
+          const sync = () => {
+            // 3% of the scene: the arch's clip eases in, so it has moved about a pixel at most, and the
+            // smoothed scroll reaches it without waiting out its last, invisible settling
+            const open = tl.progress() > 0.03;
+            if (open === !shown) return;
+            shown = !open;
+            gsap.to(border, {
+              autoAlpha: shown ? 1 : 0,
+              duration: shown ? 0.35 : 0.22,
+              ease: shown ? "power2.out" : "power1.out",
+              overwrite: true,
+            });
+          };
+          tl.eventCallback("onUpdate", sync);
+          sync();
+
+          return () => gsap.set(border, { clearProps: "opacity,visibility" });
         },
       );
       return () => {
@@ -130,6 +178,12 @@ export function Hero() {
             <div className="jaali absolute inset-0 translate-x-[0.22vw] translate-y-[0.3vw] bg-[#a8977f]" style={{ maskImage: jaaliMask, WebkitMaskImage: jaaliMask }} />
             <div className="jaali absolute inset-0 bg-[#e6dccd]" style={{ maskImage: jaaliMask, WebkitMaskImage: jaaliMask }} />
           </div>
+          {/* phones and tablets: a soft shade at the foot of the window, under the eyebrow line */}
+          <div
+            className="hero-scrim absolute inset-x-0 h-32 bg-gradient-to-t from-espresso-deep/75 via-espresso-deep/35 to-transparent lg:hidden"
+            style={{ bottom: "var(--bt)" }}
+            aria-hidden
+          />
         </div>
 
         {/* the opening's edge: a soft shadow where the border meets the screen */}
@@ -137,13 +191,21 @@ export function Hero() {
           <div className="arch-edge" />
         </div>
 
+        {/* phones and tablets: the line that places the atelier is set over the foot of the window */}
+        <p
+          className="hero-eyebrow label load-fade frame absolute inset-x-0 bottom-[calc(var(--bt)+18px)] text-center text-ivory lg:hidden"
+          style={{ ["--d" as string]: "150ms" }}
+        >
+          Residential interiors · Across India
+        </p>
+
         {/* first screen */}
         <div className="hero-copy frame absolute inset-x-0 bottom-[7svh] lg:top-0 lg:bottom-0 lg:flex lg:items-center">
           <div className="lg:w-[50%]">
-            <p className="label load-fade text-taupe" style={{ ["--d" as string]: "150ms" }}>
+            <p className="label load-fade hidden text-taupe lg:block" style={{ ["--d" as string]: "150ms" }}>
               Residential interiors · Across India
             </p>
-            <h1 id="hero-title" className="mt-5 text-[clamp(3.1rem,1rem+5.6vw,7.25rem)] leading-[0.92] tracking-[-0.025em] lg:mt-7">
+            <h1 id="hero-title" className="text-[clamp(3.1rem,1rem+5.6vw,7.25rem)] leading-[0.92] tracking-[-0.025em] lg:mt-7">
               <span className="mask load-rise" style={{ ["--i" as string]: 0 }}>
                 <span>
                   Where <em>Stories</em>
@@ -156,14 +218,31 @@ export function Hero() {
             <p className="load-fade mt-6 max-w-[40ch] text-[1.0625rem] text-espresso/90 lg:mt-9 lg:text-[1.1875rem]" style={{ ["--d" as string]: "650ms" }}>
               {hero.text}
             </p>
-            <div className="load-fade mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-10" style={{ ["--d" as string]: "800ms" }}>
-              <Button href={hero.primary.href}>{hero.primary.label}</Button>
-              <Link href={hero.secondary.href} className="u-link text-small font-medium">
+            <div className="load-fade mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-10" style={{ ["--d" as string]: "800ms" }}>
+              {/* phones: the primary action takes the full measure */}
+              <Button href={hero.primary.href} className="w-full sm:w-auto">
+                {hero.primary.label}
+              </Button>
+              {/* touch: an underlined link with the site's arrow; desktop: the line draws in on hover */}
+              <Link href={hero.secondary.href} className="group text-link u-link inline-flex items-center gap-2.5 text-small font-medium lg:no-underline">
                 {hero.secondary.label}
+                <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden className="transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1 lg:hidden">
+                  <path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
               </Link>
+              {/* phones and tablets: the scroll cue, set opposite the link (desktop has its own, below) */}
+              <p className="hero-cue-touch ml-auto flex items-center gap-3 text-small text-taupe lg:hidden" aria-hidden>
+                Scroll
+                <span className="relative block h-7 w-px overflow-hidden bg-espresso/20">
+                  <span className="scroll-drop absolute inset-x-0 top-0 block h-3 bg-espresso" />
+                </span>
+              </p>
             </div>
           </div>
         </div>
+
+        {/* fit the arch before the first paint (see PRE_FIT) */}
+        <script dangerouslySetInnerHTML={{ __html: PRE_FIT }} />
 
         {/* after the screen opens */}
         <div className="hero-after frame pointer-events-none absolute inset-x-0 bottom-[10svh] text-ivory">

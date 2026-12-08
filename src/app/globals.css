@@ -56,6 +56,10 @@
   --ease-in-out: var(--ease-in-out);
 }
 
+/* A wide screen driven by a mouse, where hover effects can be relied on. Touch tablets of any width
+   don't qualify, so they keep the touch versions of hover-led components. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine) and (min-width: 1024px));
+
 @layer base {
 html {
   background: var(--ivory);
@@ -432,8 +436,10 @@ html.lenis body {
 /* ------------------------------------------------------------------ */
 .hero {
   height: 100svh;
-  --clip: inset(11% 5% 50% 5% round 45vw 45vw 0vw 0vw);
-  --clip-hidden: inset(50% 5% 50% 5% round 45vw 45vw 0vw 0vw);
+  /* below desktop: the arch Hero.tsx's inline PRE_FIT measured before the first paint (--hero-*,
+     on <html>); failing that, as close as CSS alone can get to it */
+  --clip: var(--hero-clip, inset(max(92px, 11%) var(--m) max(44%, 306px) var(--m) round calc(50vw - var(--m)) calc(50vw - var(--m)) 0px 0px));
+  --clip-hidden: var(--hero-clip-hidden, inset(calc(100% - max(44%, 306px)) var(--m) max(44%, 306px) var(--m) round calc(50vw - var(--m)) calc(50vw - var(--m)) 0px 0px));
 }
 @media (min-width: 1024px) {
   .hero {
@@ -479,11 +485,11 @@ html.lenis body {
    It sits behind the opening, so the widening window covers it on scroll. */
 .hero {
   /* the arch opening, matching --clip */
-  --t: 11%;
-  --rs: 5%;
-  --bt: 50%;
-  --l: 5%;
-  --rad: 45vw;
+  --t: var(--hero-t, max(92px, 11%));
+  --rs: var(--hero-side, var(--m));
+  --bt: var(--hero-bt, max(44%, 306px));
+  --l: var(--hero-side, var(--m));
+  --rad: var(--hero-rad, calc(50vw - var(--m)));
   --frame: 9px;
 }
 @media (min-width: 1024px) {
@@ -514,25 +520,40 @@ html.lenis body {
 }
 @media (max-width: 1023.98px) {
   .hero-copy {
-    bottom: 4.5svh;
+    bottom: max(16px, 2.5svh);
   }
 }
+/* touch scroll cue: a short mark that keeps dropping down its hairline */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-drop {
+    animation: scroll-drop 1.8s var(--ease-in-out) infinite;
+  }
+}
+@keyframes scroll-drop {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(240%);
+  }
+}
+
 /* short phones: the opening copy tightens so the arch keeps room above it */
-@media (max-width: 1023.98px) and (max-height: 700px) {
+@media (max-width: 1023.98px) and (max-height: 780px) {
   .hero-copy {
-    bottom: 3svh;
+    bottom: 14px;
   }
   .hero-copy h1 {
-    margin-top: 0.75rem;
     font-size: clamp(2.4rem, 11.5vw, 2.9rem);
   }
   .hero-copy h1 + p {
-    margin-top: 0.875rem;
+    margin-top: 0.75rem;
     font-size: 0.9375rem;
-    line-height: 1.6;
+    line-height: 1.55;
   }
   .hero-copy h1 + p + div {
-    margin-top: 1.125rem;
+    margin-top: 1rem;
   }
 }
 .arch-edge {

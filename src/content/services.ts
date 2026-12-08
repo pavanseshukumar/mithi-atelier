@@ -29,7 +29,7 @@ export const services: Service[] = [
       "Individual room design",
       "Personalised interior concepts",
     ],
-    picture: images.livingLakesideWood,
+    picture: images.livingOpenTerrace,
   },
   {
     slug: "space-planning-technical-design",
@@ -48,7 +48,7 @@ export const services: Service[] = [
       "Interior technical documentation",
     ],
     note: "Technical deliverables are agreed according to the project scope. Structural, electrical engineering and other regulated technical work must be reviewed by appropriately qualified local professionals where required.",
-    picture: images.openPlanFlat,
+    picture: images.kitchenIslandOpen,
   },
   {
     slug: "3d-visualisation-rendering",
@@ -65,7 +65,7 @@ export const services: Service[] = [
       "Lighting visualisation",
       "Design alternatives",
     ],
-    picture: images.hallwayMarbleWood,
+    picture: images.loungeDarkGold,
   },
   {
     slug: "modular-storage-design",
@@ -103,7 +103,7 @@ export const services: Service[] = [
       "Décor and accessories",
       "Interior styling",
     ],
-    picture: images.walnutShelves,
+    picture: images.consoleStyled,
   },
   {
     slug: "renovation-transformation",

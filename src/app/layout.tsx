@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ScrollReset, SmoothScroll } from "@/components/motion/SmoothScroll";
 import { CursorLabel } from "@/components/motion/CursorLabel";
 import { Preloader } from "@/components/layout/Preloader";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { brand, settings } from "@/content/site";
 import "./globals.css";
 
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <BackToTop />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

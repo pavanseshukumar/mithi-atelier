@@ -51,6 +51,17 @@ export function SmoothScroll() {
   );
 }
 
+/** Glides back to the top: through Lenis when it is driving the scroll, natively otherwise. */
+export function scrollToTop() {
+  const lenis = activeLenis?.current?.lenis;
+  if (lenis) {
+    lenis.scrollTo(0, { duration: 1.4, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+    return;
+  }
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
 /**
  * Every page opens at its top. Next's own scroll handling can lose to Lenis, which keeps
  * animating toward the old position, so on each route change both are set to 0 at once,

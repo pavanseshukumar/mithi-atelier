@@ -1,7 +1,7 @@
 import { Reveals } from "@/components/motion/Reveals";
 import { Hero } from "@/components/home/Hero";
 import { Manifesto } from "@/components/home/Manifesto";
-import { ServicesReel } from "@/components/home/ServicesReel";
+import { ServicesIndex } from "@/components/home/ServicesIndex";
 import { MaterialBoard } from "@/components/home/MaterialBoard";
 import { QuoteScene } from "@/components/home/QuoteScene";
 import { Founder } from "@/components/home/Founder";
@@ -16,7 +16,7 @@ export default function HomePage() {
     <Reveals>
       <Hero />
       <Manifesto />
-      <ServicesReel />
+      <ServicesIndex />
       <MaterialBoard />
       <QuoteScene />
       <Founder />

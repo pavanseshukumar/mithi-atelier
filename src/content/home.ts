@@ -76,7 +76,7 @@ export const home = {
     ],
     secondary: { label: "Have a question first?", href: "/contact" },
     notes: ["Personalised consultations", "2D layouts & 3D visualisations", "Online across India"],
-    picture: images.walnutShelves,
+    picture: images.livingBeamedArches,
     caption: "Drawn first. Lived in after.",
   },
 };

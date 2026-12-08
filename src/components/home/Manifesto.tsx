@@ -55,7 +55,7 @@ export function Manifesto() {
 
         <div className="col-span-12 grid grid-cols-12 items-start gap-[var(--g)] gap-y-12 lg:mt-6">
           <div className="relative z-10 col-span-7 sm:col-span-5 lg:col-span-4 lg:col-start-2">
-            <Photo picture={images.pendantLights} ratio="4 / 5" sizes="(min-width: 1024px) 30vw, 55vw" speed={0.08} />
+            <Photo picture={images.livingMarbleLounge} ratio="4 / 5" sizes="(min-width: 1024px) 30vw, 55vw" speed={0.08} />
             {/* the belief, pinned to the picture like a note on a drawing */}
             <div
               data-r
@@ -70,7 +70,7 @@ export function Manifesto() {
             </div>
           </div>
           <div className="col-span-5 mt-[40%] sm:col-span-3 lg:col-span-3 lg:col-start-7 lg:mt-[45%]">
-            <Photo picture={images.headboardDetail} ratio="3 / 4" sizes="(min-width: 1024px) 16vw, 40vw" speed={-0.1} />
+            <Photo picture={images.chairPanelledWall} ratio="3 / 4" sizes="(min-width: 1024px) 16vw, 40vw" speed={-0.1} />
           </div>
           <div className="col-span-12 mt-20 sm:col-span-4 sm:col-start-9 sm:mt-0 lg:col-span-3 lg:col-start-10 lg:-mt-2">
             {intro.paragraphs.slice(1, 2).map((p) => (

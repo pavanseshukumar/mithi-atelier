@@ -96,7 +96,10 @@ export function ClosingCta({
             )}
 
             <div data-r className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
-              <Button href={button.href}>{button.label}</Button>
+              {/* phones: the full measure, its label kept to one line */}
+              <Button href={button.href} className="w-full whitespace-nowrap max-[379px]:gap-3 max-[379px]:px-5 max-[379px]:tracking-[0.1em] sm:w-auto">
+                {button.label}
+              </Button>
               {secondary && (
                 <p className="text-taupe">
                   {secondary.label}{" "}

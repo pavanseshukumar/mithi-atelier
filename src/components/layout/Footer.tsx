@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand, nav, settings } from "@/content/site";
+import { FooterBackToTop } from "./FooterBackToTop";
 import { FooterWordmark } from "./FooterWordmark";
 
 /** On large screens the page lifts away to reveal the footer beneath it. */
@@ -58,18 +59,21 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-ivory/20 pt-6 text-small text-ivory/75 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {brand.copyrightYear} {brand.name}
-          </p>
-          <p className="flex flex-wrap gap-x-5 gap-y-1">
-            <Link href="/privacy" className="u-link">
-              Privacy Policy
-            </Link>
-            <Link href="/credits" className="u-link">
-              Photo credits
-            </Link>
-          </p>
+        <div className="mt-14 flex items-center justify-between gap-6 border-t border-ivory/20 pt-6 text-small text-ivory/75">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-10">
+            <p>
+              © {brand.copyrightYear} {brand.name}
+            </p>
+            <p className="flex flex-wrap gap-x-5 gap-y-1">
+              <Link href="/privacy" className="u-link">
+                Privacy Policy
+              </Link>
+              <Link href="/credits" className="u-link">
+                Photo credits
+              </Link>
+            </p>
+          </div>
+          <FooterBackToTop />
         </div>
       </div>
 

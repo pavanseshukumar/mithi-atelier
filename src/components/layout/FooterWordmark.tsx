@@ -50,7 +50,8 @@ export function FooterWordmark({ text }: { text: string }) {
       {/* With Cormorant's metrics a line height of 0.64 puts the baseline on the bottom of the line box,
           so whole capitals sit flush on the edge (the small bottom padding leaves room for the pressed-in
           highlight). The letterpress look itself is in globals.css. */}
-      <p className="serif text-center text-[clamp(3.25rem,9.75vw,12rem)] leading-[0.64] whitespace-nowrap">
+      {/* the line is 8.29em wide: phones size it to the page margins, wider screens to 81% of the width */}
+      <p className="serif text-center text-[10.6vw] leading-[0.64] whitespace-nowrap md:text-[clamp(3.25rem,9.75vw,12rem)]">
         {text}
       </p>
     </div>
