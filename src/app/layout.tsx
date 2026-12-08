@@ -68,11 +68,13 @@ const headScript = `(function(){var d=document.documentElement;d.classList.add("
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable}`} suppressHydrationWarning>
-      <head>
-        {/* Marks that script runs; on the first page of a visit, also plays the intro. */}
-        <script dangerouslySetInnerHTML={{ __html: headScript }} />
-      </head>
       <body>
+        {/* Marks that script runs; on the first page of a visit, also plays the intro. It opens the
+            body rather than sitting in <head>: Next splices its metadata into <head> and, in Turbopack
+            builds, moved this tag behind it, so React's hydration found a <meta> where it expected this
+            script, re-rendered the whole document and dropped the "js" class (and with it the hero's
+            scroll length). It still runs before anything in the body paints. */}
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-espresso focus:px-4 focus:py-2 focus:text-ivory"

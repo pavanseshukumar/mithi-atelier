@@ -18,6 +18,13 @@ export function SmoothScroll() {
   const lenisRef = useRef<LenisRef>(null);
   const [enabled, setEnabled] = useState(false);
 
+  // The root layout's inline script sets "js" on <html> before the first paint, and the hero's scroll
+  // length depends on it. If hydration ever fails, React re-renders <html> from its props and drops the
+  // class, so set it again here (this runs before the hero's own layout effect measures the page).
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("js");
+  }, []);
+
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(pointer: fine)");
