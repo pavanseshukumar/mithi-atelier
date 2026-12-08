@@ -61,5 +61,16 @@ export const home = {
     heading: "Every Home Begins with a Story.",
     text: "Tell us about your space, your aspirations and the way you imagine living. Together, we can create something uniquely yours.",
     button: { label: "Let's Design Your Home", href: "/start-your-project" },
+    label: "Begin Your Chapter",
+    /** What we ask about first: the three parts of the story a home is drawn from. */
+    prompts: [
+      { title: "Your Space", text: "The rooms you have, the light they catch and the corners that never quite work." },
+      { title: "Your Aspirations", text: "The feeling you want to walk into, and the pieces you could never part with." },
+      { title: "The Way You Live", text: "Slow mornings, full tables, quiet reading: the rituals the design should hold." },
+    ],
+    secondary: { label: "Have a question first?", href: "/contact" },
+    notes: ["Personalised consultations", "2D layouts & 3D visualisations", "Online across India"],
+    picture: images.walnutShelves,
+    caption: "Drawn first. Lived in after.",
   },
 };
