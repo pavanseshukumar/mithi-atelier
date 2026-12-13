@@ -23,9 +23,9 @@ export const brand = {
 
 /** Business settings. `null` = not configured yet, so it stays hidden on the site. */
 export const settings = {
-  email: null as string | null,
+  email: "svmithi.atelier@gmail.com" as string | null,
   phone: null as string | null, // Indian business number, +91
-  whatsapp: null as string | null, // digits only with country code, e.g. "919xxxxxxxxx"
+  whatsapp: "917659826403" as string | null, // digits only with country code, e.g. "919xxxxxxxxx"
   instagram: null as string | null, // full URL
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   serviceArea: "Online interior design across India",

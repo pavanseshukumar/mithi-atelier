@@ -716,6 +716,44 @@ html.preloading .preloader {
   }
 }
 
+/* Closing CTA options. Pick a Room: each arch stands a little short and unlit; the one pointed at
+   rises to its full height and its light comes on. Touch screens show every arch lit and whole. */
+.cta-room-arch {
+  clip-path: inset(0% 0% 0% 0% round 999px 999px 0px 0px);
+}
+.cta-room-arrow {
+  transition: transform 450ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .cta-room-arch {
+    clip-path: inset(17% 0% 0% 0% round 999px 999px 0px 0px);
+    transition: clip-path 900ms var(--ease-expo);
+  }
+  .cta-room-arch img {
+    opacity: 0.8;
+    transform: scale(1.1);
+    transition:
+      opacity 700ms ease,
+      transform 1200ms var(--ease-expo);
+  }
+  .cta-room:is(:hover, :focus-visible) .cta-room-arch {
+    clip-path: inset(0% 0% 0% 0% round 999px 999px 0px 0px);
+  }
+  .cta-room:is(:hover, :focus-visible) .cta-room-arch img {
+    opacity: 1;
+    transform: none;
+  }
+  .cta-room:is(:hover, :focus-visible) .cta-room-arrow {
+    transform: translateX(5px);
+  }
+}
+/* Finish the Sentence: the chosen room's small arch rises into the line */
+@media (prefers-reduced-motion: no-preference) {
+  .cta-arch-in {
+    animation: arch-up 900ms var(--ease-expo) backwards;
+  }
+}
+
 /* The page lifts away to reveal the footer, only where the whole footer fits on screen */
 @media (min-width: 1024px) and (min-height: 760px) {
   .footer-reveal {

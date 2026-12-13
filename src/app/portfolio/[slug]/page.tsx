@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findProject, projects, visibleProjects } from "@/content/projects";
+import { findProject, visibleProjects } from "@/content/projects";
 import { Reveals } from "@/components/motion/Reveals";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { Photo } from "@/components/ui/Photo";
 import { Gallery } from "@/components/ui/Gallery";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
-import { ClosingCta } from "@/components/home/ClosingCta";
+import { CtaDoorway } from "@/components/home/CtaDoorway";
+import { RoomWalk } from "@/components/project/RoomWalk";
+import { DetailNotes } from "@/components/project/DetailNotes";
+import { TemplateReview } from "@/components/project/TemplateReview";
 
 export function generateStaticParams() {
-  // Published projects only; drafts are rendered on demand in local preview.
-  const published = projects.filter((p) => p.status === "published");
-  return published.length ? published.map((p) => ({ slug: p.slug })) : [{ slug: "__none__" }];
+  return visibleProjects().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/portfolio/[slug]">): Promise<Metadata> {
@@ -52,12 +53,6 @@ export default async function ProjectPage({ params }: PageProps<"/portfolio/[slu
 
   return (
     <Reveals>
-      {p.status === "draft" && (
-        <div className="fixed inset-x-0 bottom-0 z-40 bg-espresso py-2 text-center text-small text-ivory">
-          Draft preview — this case study is not public. Only you can see it in local preview.
-        </div>
-      )}
-
       <header className="frame pt-[140px] pb-16 md:pt-[180px] md:pb-24">
         <p className="label load-fade text-taupe">
           <Link href="/portfolio" className="u-link">
@@ -131,6 +126,10 @@ export default async function ProjectPage({ params }: PageProps<"/portfolio/[slu
           </div>
         </section>
       )}
+
+      {p.rooms.length > 0 && <RoomWalk rooms={p.rooms} name={p.name} />}
+
+      {p.details && p.details.notes.length > 0 && <DetailNotes picture={p.details.picture} notes={p.details.notes} name={p.name} />}
 
       {p.palette.length > 0 && (
         <section aria-labelledby="palette-title" className="frame pb-24 md:pb-36">
@@ -210,7 +209,8 @@ export default async function ProjectPage({ params }: PageProps<"/portfolio/[slu
         </nav>
       )}
 
-      <ClosingCta />
+      <CtaDoorway />
+      <TemplateReview />
     </Reveals>
   );
 }

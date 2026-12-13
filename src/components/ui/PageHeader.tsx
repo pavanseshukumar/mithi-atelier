@@ -48,7 +48,7 @@ export function PageHeader({
         {arch ? (
           <div className="col-span-10 col-start-2 sm:col-span-6 sm:col-start-4 lg:col-span-4 lg:col-start-9">
             <div className="relative p-3">
-              <div className="load-fade absolute inset-0 rounded-t-[999px] border border-b-0 border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
+              <div className="load-fade absolute inset-0 rounded-t-[999px] border border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
               <div className="arch-rise photo-grade relative aspect-[3/4] overflow-hidden rounded-t-[999px]">
                 <Image src={arch.src} alt={arch.alt} fill preload sizes="(min-width: 1024px) 30vw, 70vw" className="object-cover" />
               </div>

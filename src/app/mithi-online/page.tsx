@@ -7,7 +7,7 @@ import { Reveals } from "@/components/motion/Reveals";
 import { Button } from "@/components/ui/Button";
 import { Star } from "@/components/ui/Marquee";
 import { Packages } from "@/components/ui/Packages";
-import { ClosingCta } from "@/components/home/ClosingCta";
+import { CtaDoorway } from "@/components/home/CtaDoorway";
 
 export const metadata: Metadata = {
   title: "Mithi Online — Online Interior Design Across India",
@@ -67,7 +67,7 @@ export default function MithiOnlinePage() {
             <div className="relative mx-auto max-w-[480px] pb-[12%] pl-[12%]">
               {/* the arch */}
               <div className="relative p-3">
-                <div className="load-fade absolute inset-0 rounded-t-[999px] border border-b-0 border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
+                <div className="load-fade absolute inset-0 rounded-t-[999px] border border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
                 <div className="arch-rise photo-grade relative aspect-[4/5] overflow-hidden rounded-t-[999px]">
                   <Image src={room.src} alt={room.alt} fill preload sizes="(min-width: 1024px) 34vw, 80vw" className="object-cover" />
                 </div>
@@ -149,11 +149,7 @@ export default function MithiOnlinePage() {
       </section>
 
       <Packages />
-      <ClosingCta
-        heading="Wherever You Call Home."
-        text="Tell us about your space and how you want to live in it. We'll take it from there, together."
-        button={online.cta}
-      />
+      <CtaDoorway href={online.cta.href} />
     </Reveals>
   );
 }

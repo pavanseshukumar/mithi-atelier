@@ -116,7 +116,7 @@ export function ClosingCta({
             <div className="relative mx-auto h-full max-w-[460px] lg:mr-0 lg:max-w-none lg:pl-[10%]">
               <div className="relative h-full p-3">
                 {/* the fine outline arch the inner pages open with */}
-                <div className="absolute inset-0 rounded-t-[999px] border border-b-0 border-espresso/30" aria-hidden />
+                <div className="absolute inset-0 rounded-t-[999px] border border-espresso/30" aria-hidden />
                 <div className="photo-grade relative aspect-[4/5] overflow-hidden rounded-t-[999px] lg:aspect-auto lg:h-full lg:min-h-[560px]" data-r-img>
                   <div className="absolute -inset-y-[8%] inset-x-0" data-speed="0.06">
                     <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1024px) 36vw, 80vw" className="object-cover object-[38%_50%]" />

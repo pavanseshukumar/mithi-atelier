@@ -8,9 +8,8 @@ import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 
 /**
- * Featured projects. Only published case studies appear (drafts only in local
- * preview mode). Until the first one is published, the section shows the
- * atelier's drawing table instead, with no names or imagery of unpublished work.
+ * Featured projects, drafts included (their stand-in images carry a "Placeholder"
+ * tag). With no featured project, the section shows the atelier's drawing table.
  */
 export function FeaturedProjects() {
   const featured = visibleProjects().filter((p) => p.featured);
@@ -64,7 +63,7 @@ export function FeaturedProjects() {
                         {p.name}
                       </h3>
                       <p className="mt-4 text-small text-taupe">{meta}</p>
-                      <p className="mt-2 text-small">{p.status === "published" ? "Read the case study →" : "Draft preview →"}</p>
+                      <p className="mt-2 text-small">{p.status === "published" ? "Read the case study →" : "View the project →"}</p>
                     </div>
                     <div className="col-span-12 md:col-span-4 md:col-start-9">
                       {p.cover ? (

@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { visibleProjects } from "@/content/projects";
 import { Reveals } from "@/components/motion/Reveals";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
-import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
-import { FloorPlan } from "@/components/drawings/FloorPlan";
-import { Elevation } from "@/components/drawings/Elevation";
 import { KitchenElevation } from "@/components/drawings/KitchenElevation";
-import { ClosingCta } from "@/components/home/ClosingCta";
+import { CtaDoorway } from "@/components/home/CtaDoorway";
+import { PortfolioChapters } from "@/components/portfolio/PortfolioChapters";
 
 export const metadata: Metadata = {
   title: "Portfolio",
@@ -49,39 +45,9 @@ export default function PortfolioPage() {
           </div>
         </section>
       ) : (
-        <section aria-label="Projects" className="frame pb-28 md:pb-40">
-          <ul className="grid gap-x-[var(--g)] gap-y-20 md:grid-cols-2">
-            {list.map((p, i) => (
-              <li key={p.slug} className={i % 2 === 1 ? "md:mt-40" : ""}>
-                <Link href={`/portfolio/${p.slug}`} className="group block">
-                  <div className="overflow-hidden">
-                    <div className="transition-transform duration-[1.2s] ease-[var(--ease-expo)] group-hover:scale-[1.03]">
-                      {p.cover ? (
-                        <div className="relative">
-                          {p.cover.placeholder && <PlaceholderTag />}
-                          <Photo picture={p.cover} ratio="4 / 5" sizes="(min-width: 768px) 45vw, 100vw" />
-                        </div>
-                      ) : (
-                        <div className="paper-grid flex aspect-[4/5] items-center bg-white p-[8%] text-espresso" data-draw>
-                          {i % 2 === 0 ? <FloorPlan className="w-full" /> : <Elevation className="w-full" />}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div data-r className="mt-6">
-                    {p.status === "draft" && <p className="label mb-2 text-taupe">Draft preview — not public</p>}
-                    <h2 className="text-h3">
-                      <span className="u-link">{p.name}</span>
-                    </h2>
-                    <p className="mt-2 text-small text-taupe">{[p.category, p.location, p.style].filter(Boolean).join(" · ")}</p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <PortfolioChapters list={list} />
       )}
-      <ClosingCta />
+      <CtaDoorway />
     </Reveals>
   );
 }

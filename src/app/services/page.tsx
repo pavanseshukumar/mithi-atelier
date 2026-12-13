@@ -9,7 +9,7 @@ import { JumpLink } from "@/components/ui/JumpLink";
 import { Packages } from "@/components/ui/Packages";
 import { WhereWeWork } from "@/components/ui/WhereWeWork";
 import { Faq } from "@/components/ui/Faq";
-import { ClosingCta } from "@/components/home/ClosingCta";
+import { CtaDoorway } from "@/components/home/CtaDoorway";
 
 export const metadata: Metadata = {
   title: "Interior Design Services",
@@ -113,7 +113,7 @@ export default function ServicesPage() {
       <WhereWeWork />
 
       <Faq />
-      <ClosingCta />
+      <CtaDoorway />
     </Reveals>
   );
 }

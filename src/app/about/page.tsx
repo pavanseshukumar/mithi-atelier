@@ -6,7 +6,7 @@ import { Reveals } from "@/components/motion/Reveals";
 import { images } from "@/content/images";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PortraitSlot } from "@/components/ui/PortraitSlot";
-import { ClosingCta } from "@/components/home/ClosingCta";
+import { CtaDoorway } from "@/components/home/CtaDoorway";
 import { PullQuote } from "@/components/home/PullQuote";
 
 export const metadata: Metadata = {
@@ -155,7 +155,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <ClosingCta />
+      <CtaDoorway />
     </Reveals>
   );
 }

@@ -10,10 +10,13 @@ export function Star({ className }: { className?: string }) {
   );
 }
 
-/** A slow band of words that loops; duplicated once so the loop is seamless. */
-export function Marquee({ items, className, duration = 38 }: { items: string[]; className?: string; duration?: number }) {
-  const row = (hidden: boolean) => (
-    <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+/**
+ * A slow band of words that loops; duplicated once so the loop is seamless. One half must be at least as
+ * wide as the screen, so small type needs its words repeated: `repeat` sets how often within each half.
+ */
+export function Marquee({ items, className, duration = 38, repeat = 1 }: { items: string[]; className?: string; duration?: number; repeat?: number }) {
+  const row = (n: number) => (
+    <div key={n} className="flex shrink-0 items-center" aria-hidden={n > 0 || undefined}>
       {items.map((t, i) => (
         <span key={i} className="flex items-center">
           <span className="px-[0.45em]">{t}</span>
@@ -25,8 +28,7 @@ export function Marquee({ items, className, duration = 38 }: { items: string[]; 
   return (
     <div className={cn("marquee-wrap overflow-hidden whitespace-nowrap", className)}>
       <div className="marquee" style={{ ["--dur" as string]: `${duration}s` }}>
-        {row(false)}
-        {row(true)}
+        {Array.from({ length: repeat * 2 }, (_, n) => row(n))}
       </div>
     </div>
   );

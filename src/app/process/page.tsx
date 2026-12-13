@@ -4,7 +4,7 @@ import { Reveals } from "@/components/motion/Reveals";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
-import { ClosingCta } from "@/components/home/ClosingCta";
+import { CtaDoorway } from "@/components/home/CtaDoorway";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ export default function ProcessPage() {
         </div>
       </section>
 
-      <ClosingCta />
+      <CtaDoorway />
     </Reveals>
   );
 }

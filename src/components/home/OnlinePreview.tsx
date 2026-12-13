@@ -14,13 +14,15 @@ const swatches = [
 export function OnlinePreview() {
   const { online } = home;
   return (
-    <section aria-labelledby="online-title" className="bg-espresso-deep pb-28 text-ivory md:pb-40">
+    <section aria-labelledby="online-title" className="bg-espresso-deep pb-20 text-ivory md:pb-28">
       <Marquee
         items={["Design Without Boundaries", "Mithi Online", "Across India"]}
-        className="serif border-b border-ivory/10 py-8 text-[clamp(3rem,1.6rem+5vw,7.5rem)] leading-none text-ivory/90 italic md:py-12"
+        repeat={4}
+        duration={80}
+        className="serif border-b border-ivory/10 py-5 text-[clamp(1.5rem,1.25rem+0.9vw,2.25rem)] leading-none text-ivory/90 italic md:py-7"
       />
-      <div className="frame grid-12 mt-24 items-center gap-y-16 md:mt-36">
-        <div className="col-span-12 lg:col-span-6">
+      <div className="frame grid-12 mt-20 items-center gap-y-16 md:mt-28">
+        <div className="col-span-12 lg:col-span-5">
           <h2 id="online-title" data-r className="text-[clamp(2.2rem,1.3rem+2.6vw,3.75rem)] leading-[1.04]">
             {online.heading}
           </h2>
@@ -47,8 +49,8 @@ export function OnlinePreview() {
         </div>
 
         {/* mood board */}
-        <div className="relative col-span-12 lg:col-span-6 lg:col-start-7 lg:-ml-[4%]">
-          <div className="relative mx-auto aspect-[5/6] max-w-[620px]">
+        <div className="relative col-span-12 lg:col-span-6 lg:col-start-7">
+          <div className="relative mx-auto aspect-[5/6] max-w-[620px] lg:mr-0 lg:max-w-[680px]">
             <div className="absolute top-0 left-0 w-[58%]">
               <Photo picture={online.pictures[0]} ratio="4 / 5" sizes="30vw" speed={0.06} />
             </div>
@@ -56,7 +58,7 @@ export function OnlinePreview() {
               <Photo picture={online.pictures[1]} ratio="1 / 1" sizes="25vw" speed={-0.05} />
             </div>
             {/* phones: a chip beside each name, down the card; wider screens: a 2 × 2 grid of swatches */}
-            <div data-r className="absolute top-[8%] right-0 w-[44%] bg-ivory p-3 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)] sm:right-[2%] sm:w-[36%] sm:p-4">
+            <div data-r className="absolute top-[8%] right-0 w-[44%] bg-ivory p-3 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)] sm:w-[36%] sm:p-4">
               <p className="label text-taupe">Palette</p>
               <ul className="mt-2.5 grid grid-cols-1 gap-2 sm:mt-3 sm:grid-cols-2">
                 {swatches.map((s) => (

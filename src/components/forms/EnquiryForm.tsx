@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { enquiryOptions as o, indianStates } from "@/content/enquiry";
 import { stepSchemas } from "@/lib/enquiry-schema";
 import { leadRef } from "@/content/leads";
+import { validChoices, type StartChoices } from "@/lib/start-link";
 import { cn } from "@/lib/cn";
 import { Chips, Field, Honeypot, inputClass } from "./fields";
 
@@ -67,7 +68,13 @@ type Errors = Partial<Record<keyof Data | "files" | "consent" | "form", string>>
 type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string; id?: string };
 
 /** `budgets` is the owner's current list (getBudgetOptions); without it, the approved defaults. */
-export function EnquiryForm({ preselect, budgets = o.budgets }: { preselect?: string | null; budgets?: string[] }) {
+export function EnquiryForm({
+  preselect,
+  style,
+  room,
+  home,
+  budgets = o.budgets,
+}: { preselect?: string | null; budgets?: string[] } & StartChoices) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<Data>(empty);
@@ -82,7 +89,7 @@ export function EnquiryForm({ preselect, budgets = o.budgets }: { preselect?: st
   const topRef = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
 
-  // Restore a saved draft, then apply a service chosen on another page.
+  // Restore a saved draft, then apply a service, style, room or home chosen on another page.
   useEffect(() => {
     let next = empty;
     try {
@@ -93,11 +100,15 @@ export function EnquiryForm({ preselect, budgets = o.budgets }: { preselect?: st
     if (next.budget && !budgets.includes(next.budget)) next = { ...next, budget: "" };
     const pre = preselect ? o.serviceToRequirements[preselect] : undefined;
     if (pre) next = { ...next, requirements: Array.from(new Set([...next.requirements, ...pre])) };
+    const chosen = validChoices({ style, room, home });
+    if (chosen.style && !next.styles.includes(chosen.style)) next = { ...next, styles: [...next.styles, chosen.style] };
+    if (chosen.room && !next.rooms.includes(chosen.room)) next = { ...next, rooms: [...next.rooms, chosen.room] };
+    if (chosen.home) next = { ...next, propertyType: chosen.home };
     // localStorage only exists after hydration; reading it during render would mismatch the server HTML.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(next);
     loaded.current = true;
-  }, [preselect, budgets]);
+  }, [preselect, style, room, home, budgets]);
 
   useEffect(() => {
     if (!loaded.current || status.kind === "done") return;
@@ -180,6 +191,9 @@ export function EnquiryForm({ preselect, budgets = o.budgets }: { preselect?: st
 
   const requirementLabel = useMemo(() => Object.fromEntries(o.requirements.map((r) => [r.value, r.label])), []);
 
+  const arrived = validChoices({ style, room, home });
+  const carried = [arrived.style, arrived.room, arrived.home].filter(Boolean).join(" · ");
+
   if (status.kind === "done") {
     return (
       <div ref={topRef} className="scroll-mt-32 py-10" role="status">
@@ -230,6 +244,11 @@ export function EnquiryForm({ preselect, budgets = o.budgets }: { preselect?: st
           transition={{ duration: reduce ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
         >
           <h2 className="text-[clamp(2rem,1.5rem+1.8vw,3.25rem)] leading-[1.05]">{steps[step].title}</h2>
+          {step === 0 && carried && (
+            <p className="mt-5 text-small text-taupe">
+              Already noted for you: <span className="font-medium text-espresso">{carried}</span>. You can change this in the next steps.
+            </p>
+          )}
 
           {step === 0 && (
             <div className="mt-10 grid gap-8 sm:grid-cols-2">

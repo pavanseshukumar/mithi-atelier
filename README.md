@@ -19,7 +19,6 @@ npm run typecheck
 Environment:
 
 - `NEXT_PUBLIC_SITE_URL`: the public address, used for canonical URLs, the sitemap and robots.txt.
-- `SHOW_DRAFTS=1`: in development only, shows draft case studies (with placeholder images) and a "Draft preview" banner. `npm run dev:drafts` does the same on any terminal.
 - `OWNER_EMAIL`, `OWNER_PASSWORD_HASH`: the owner dashboard account (see [OWNER-SETUP.md](OWNER-SETUP.md)).
 - `STORAGE_DRIVER`: optional, `netlify` or `file`, to override where leads are stored.
 
@@ -45,14 +44,14 @@ All copy lives in typed files in `src/content/`:
 Rules built into the site:
 
 - **Contact details** in `settings` are `null` until confirmed, and the site hides anything that is `null`. Never put placeholder numbers or addresses there.
-- **Case studies** are `status: "draft"` until the owner confirms the content and the permission to publish (especially work done for a previous employer). Drafts are not routed, listed or put in the sitemap.
+- **Case studies** are `status: "draft"` until the owner confirms the content and the permission to publish (especially work done for a previous employer). For now drafts are shown on the live site with library images standing in for their own, each tagged "Placeholder"; draft pages are `noindex` and left out of the sitemap. Publishing a project drops the placeholders, so add its real imagery first.
 - **Founder portrait** is `null`. A drawn monogram stands in until a real photograph is provided.
 - **Photographs** in `public/images/` are openly licensed pictures of Indian craft, materials and rooms from Wikimedia Commons (`src/content/images.ts`, credited on `/credits`). They set the atmosphere and are never presented as the atelier's projects. Replace them as her own photographs arrive.
 - **Privacy policy** is `reviewed: false`, shows a draft notice and is set to noindex until the owner and a legal adviser review it.
 
 ## Forms
 
-- `/start-your-project`: six steps with zod validation per step. Answers are saved as a draft in `localStorage`. `?service=<slug>` preselects requirements. It accepts up to 8 PDF/JPG/PNG files of 10 MB each, and the last step is a review screen with explicit consent.
+- `/start-your-project`: six steps with zod validation per step. Answers are saved as a draft in `localStorage`. `?service=<slug>` preselects requirements; `?style=`, `?room=` and `?home=` (in the form's own wording) preselect a style, a room and the property type. It accepts up to 8 PDF/JPG/PNG files of 10 MB each, and the last step is a review screen with explicit consent.
 - `/contact`: a short note form.
 
 The API routes (`/api/enquiries`, `/api/contact`) validate input and apply a honeypot and a rate limit. Each submission is stored as a lead (Netlify Blobs on Netlify, `.data/` locally) and appears in the owner dashboard. The browser's submission id is the lead id, so a retried submission is not stored twice. The budget choice is checked against the owner's current list.
