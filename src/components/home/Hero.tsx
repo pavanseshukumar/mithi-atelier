@@ -169,7 +169,8 @@ export function Hero() {
         {/* The room, seen through the screen */}
         <div className="hero-window absolute inset-0">
           <div className="hero-room absolute inset-0 photo-grade">
-            <Image src={room.src} alt={room.alt} fill preload fetchPriority="high" sizes="100vw" quality={85} className="object-cover" />
+            {/* the picture is 16:9 and covers the screen, so on tall screens it is drawn wider than they are */}
+            <Image src={room.src} alt={room.alt} fill preload fetchPriority="high" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" quality={85} className="object-cover" />
           </div>
           <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_top,rgb(58_47_38/0.72),rgb(58_47_38/0.42)_55%,rgb(58_47_38/0.35))]" aria-hidden />
           {/* carved depth: a darker stone edge under the face of the screen */}
@@ -204,7 +205,7 @@ export function Hero() {
             <p className="label load-fade hidden text-taupe lg:block" style={{ ["--d" as string]: "150ms" }}>
               Residential interiors · Across India
             </p>
-            <h1 id="hero-title" className="text-[clamp(3.1rem,1rem+5.6vw,7.25rem)] leading-[0.92] tracking-[-0.025em] lg:mt-7">
+            <h1 id="hero-title" className="text-[clamp(3.1rem,1rem+5.6vw,7.25rem)] leading-[0.92] tracking-[-0.025em] lg:mt-3 lg:text-[clamp(3.5rem,6.2vw,7.25rem)]">
               <span className="mask load-rise" style={{ ["--i" as string]: 0 }}>
                 <span>
                   Where <em>Stories</em>

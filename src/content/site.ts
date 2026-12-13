@@ -49,6 +49,17 @@ export const primaryCta: NavItem = { label: "Start Your Project", href: "/start-
 export type Picture = { src: string; alt: string; width: number; height: number };
 
 /**
+ * A picture kept in Google Drive. `id` is the part of its share link between /d/ and /view.
+ * The file must stay shared as "Anyone with the link", or the picture disappears from the site.
+ */
+export const drive = (id: string, width: number, height: number, alt: string): Picture => ({
+  src: `https://lh3.googleusercontent.com/d/${id}=w2400`,
+  alt,
+  width,
+  height,
+});
+
+/**
  * DEMONSTRATION IMAGES: Unsplash photographs served by picsum.photos
  * (Unsplash licence). They show atmosphere only and are never presented as
  * the atelier's projects. Replace them with original photographs and renders.

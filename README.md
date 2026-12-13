@@ -51,7 +51,7 @@ Rules built into the site:
 
 ## Forms
 
-- `/start-your-project`: six steps with zod validation per step. Answers are saved as a draft in `localStorage`. `?service=<slug>` preselects requirements; `?style=`, `?room=` and `?home=` (in the form's own wording) preselect a style, a room and the property type. It accepts up to 8 PDF/JPG/PNG files of 10 MB each, and the last step is a review screen with explicit consent.
+- `/start-your-project`: six steps with zod validation per step. It works for any country: dialling codes and currencies come from `src/content/countries.ts`, phone and budget rules from `src/lib/global.ts`. Rupee budgets use the owner's ranges; other currencies ask for a lowest and highest amount. Answers are saved as a draft in `localStorage`. `?service=<slug>` preselects requirements; `?style=`, `?room=` and `?home=` (in the form's own wording) preselect a style, a room and the property type. It accepts up to 8 PDF/JPG/PNG files of 10 MB each, and the last step is a review screen with explicit consent.
 - `/contact`: a short note form.
 
 The API routes (`/api/enquiries`, `/api/contact`) validate input and apply a honeypot and a rate limit. Each submission is stored as a lead (Netlify Blobs on Netlify, `.data/` locally) and appears in the owner dashboard. The browser's submission id is the lead id, so a retried submission is not stored twice. The budget choice is checked against the owner's current list.

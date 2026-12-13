@@ -4,7 +4,7 @@ import { enquirySources, leadRef, leadStatuses } from "@/content/leads";
 import { requireOwner } from "@/lib/server/auth";
 import { listLeads } from "@/lib/server/leads";
 import { getBudgetOptions } from "@/lib/server/options";
-import { applyFilters, filtersToQuery, formatDay, formatIST, readFilters } from "@/lib/server/lead-filters";
+import { applyFilters, filtersToQuery, formatDay, formatIST, readFilters, leadPlace } from "@/lib/server/lead-filters";
 import { Notice, OwnerFrame, StatusPill } from "../OwnerFrame";
 
 export const metadata: Metadata = { title: "Enquiries" };
@@ -112,7 +112,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/owner/
                       {l.archived ? " · Archived" : ""}
                     </span>
                   </td>
-                  <td className="py-3 pr-4">{[l.city, l.state].filter(Boolean).join(", ") || "—"}</td>
+                  <td className="py-3 pr-4">{leadPlace(l) || "—"}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{l.budget || "—"}</td>
                   <td className="py-3 pr-4">{l.source}</td>
                   <td className="py-3 pr-4 whitespace-nowrap">{l.followUpDate ? formatDay(l.followUpDate) : "—"}</td>

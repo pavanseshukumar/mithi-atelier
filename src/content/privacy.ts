@@ -23,7 +23,7 @@ export const privacy = {
     {
       heading: "Information we collect",
       body: [
-        "When you submit a project enquiry, we collect the details you choose to share: your name; your email address, phone and/or WhatsApp number and preferred contact method; your city and state; your property's type, status, approximate size and number of bedrooms; your design requirements, rooms, style preferences, approximate budget, expected start, timeline and the type of support you prefer; any additional notes; and any documents you upload (PDF, JPG or PNG). We can only receive an enquiry once you have given your consent, and we record the date and time it was sent. If you use the contact form, we store your name, email address and message.",
+        "When you submit a project enquiry, we collect the details you choose to share: your name; your email address, phone and/or WhatsApp number and preferred contact method; your time zone (filled in from your browser, and you can change or clear it); the country, city and state or region of your home; your property's type, status, approximate size and number of bedrooms; your design requirements, rooms, style preferences, approximate budget, expected start, timeline and the type of support you prefer; any additional notes; and any documents you upload (PDF, JPG or PNG). We can only receive an enquiry once you have given your consent, and we record the date and time it was sent. If you use the contact form, we store your name, email address and message.",
         "Please do not share passwords, banking or payment details, identity numbers or other sensitive information.",
         "Our servers briefly use your IP address in memory to limit automated abuse. It is not stored with your enquiry.",
       ],

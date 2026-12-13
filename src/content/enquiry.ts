@@ -1,4 +1,4 @@
-/** The approved budget ranges (INR). Shared by the enquiry form, the dashboard, lead records and CSV exports. */
+/** The approved budget ranges (INR). Customers who choose another currency give their own range instead. Shared by the enquiry form, the dashboard, lead records and CSV exports. */
 export const defaultBudgets = [
   "₹3–5 Lakhs",
   "₹5–8 Lakhs",
@@ -71,7 +71,11 @@ export const enquiryOptions = {
    */
   budgets: defaultBudgets,
   timelines: ["Within 3 months", "3–6 months", "6–12 months", "More than a year", "Flexible"],
-  scope: ["Design only", "Design with execution support", "Not sure yet"],
+  scope: [
+    { value: "Design-only services", note: "Design documentation for execution by your own contractors" },
+    { value: "Design with execution support", note: "Subject to project location and availability" },
+    { value: "Not sure yet", note: "We can discuss the best approach together" },
+  ],
   /** A service page's enquiry button preselects these requirements. */
   serviceToRequirements: {
     "residential-interior-design": ["full-home-interior-design"],

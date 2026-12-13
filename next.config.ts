@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "fastly.picsum.photos" },
+      // the atelier's own pictures, shared from Google Drive (see drive() in src/content/site.ts)
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/d/**" },
     ],
   },
 };

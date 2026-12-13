@@ -1,5 +1,6 @@
 import { enquiryOptions as o } from "@/content/enquiry";
-import { enquirySchema } from "@/lib/enquiry-schema";
+import { enquirySchema, missingState } from "@/lib/enquiry-schema";
+import { isForeignBudget } from "@/lib/global";
 import { clientKey, rateLimited } from "@/lib/rate-limit";
 import { getBudgetOptions } from "@/lib/server/options";
 import { createLead, saveLeadFiles, updateLead } from "@/lib/server/leads";
@@ -45,7 +46,11 @@ export async function POST(req: Request) {
   }
 
   const e = parsed.data;
-  if (!(await getBudgetOptions()).includes(e.budget)) {
+  const noState = missingState(e.country, e.state);
+  if (noState) {
+    return Response.json({ message: "Some answers need another look.", issues: [{ path: "state", message: noState }] }, { status: 422 });
+  }
+  if (!isForeignBudget(e.budget) && !(await getBudgetOptions()).includes(e.budget)) {
     return Response.json(
       { message: "Some answers need another look.", issues: [{ path: "budget", message: "Please choose your budget again: the ranges have been updated." }] },
       { status: 422 },
@@ -62,11 +67,14 @@ export async function POST(req: Request) {
         phone: e.phone,
         whatsapp: e.whatsapp ?? "",
         contactMethod: e.contactMethod,
+        timeZone: e.timeZone ?? "",
+        country: e.country,
         city: e.city,
-        state: e.state,
+        state: e.state ?? "",
         propertyType: e.propertyType,
         propertyStatus: e.propertyStatus,
-        area: typeof e.size === "number" ? e.size : null,
+        area: typeof e.size === "number" ? Math.round(e.size) : null,
+        areaUnit: e.sizeUnit ?? "sq ft",
         bedrooms: e.bedrooms ?? "",
         services: e.requirements.map((r) => label[r] ?? r),
         rooms: e.rooms ?? [],

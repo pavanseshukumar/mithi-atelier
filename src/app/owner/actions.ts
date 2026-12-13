@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { areaUnits } from "@/content/countries";
 import { defaultBudgets } from "@/content/enquiry";
 import { leadStatuses } from "@/content/leads";
 import { requireOwner, signIn, signOut } from "@/lib/server/auth";
@@ -72,10 +73,12 @@ export async function updateDetailsAction(id: string, form: FormData) {
     email: text(200).parse(str(form, "email")),
     phone: text(20).parse(str(form, "phone")),
     whatsapp: text(20).parse(str(form, "whatsapp")),
+    country: text(80).parse(str(form, "country")),
     city: text(80).parse(str(form, "city")),
     state: text(80).parse(str(form, "state")),
     propertyType: text(80).parse(str(form, "propertyType")),
     area,
+    areaUnit: z.enum(areaUnits).catch("sq ft").parse(str(form, "areaUnit")),
     services: list("services"),
     budget: text(80).parse(str(form, "budget")),
     timeline: text(80).parse(str(form, "timeline")),

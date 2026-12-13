@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { areaUnits, countries } from "@/content/countries";
 import { enquiryOptions as o, indianStates } from "@/content/enquiry";
 import { leadRef, leadStatuses } from "@/content/leads";
 import { requireOwner } from "@/lib/server/auth";
 import { getLead } from "@/lib/server/leads";
 import { getBudgetOptions } from "@/lib/server/options";
-import { formatIST } from "@/lib/server/lead-filters";
+import { phoneDigits, showPhone } from "@/lib/global";
+import { formatIST, leadCountry } from "@/lib/server/lead-filters";
 import { setArchivedAction, updateDetailsAction, updateFollowUpAction } from "../../actions";
 import { Notice, OwnerFrame, StatusPill } from "../../OwnerFrame";
 
@@ -59,12 +61,12 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
               </a>
             )}
             {lead.phone && (
-              <a className="underline underline-offset-4" href={`tel:+91${lead.phone}`}>
-                +91 {lead.phone}
+              <a className="underline underline-offset-4" href={`tel:+${phoneDigits(lead.phone)}`}>
+                {showPhone(lead.phone)}
               </a>
             )}
             {(lead.whatsapp || lead.phone) && (
-              <a className="underline underline-offset-4" href={`https://wa.me/91${lead.whatsapp || lead.phone}`} target="_blank" rel="noreferrer">
+              <a className="underline underline-offset-4" href={`https://wa.me/${phoneDigits(lead.whatsapp || lead.phone)}`} target="_blank" rel="noreferrer">
                 WhatsApp
               </a>
             )}
@@ -101,12 +103,13 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
           <h2 className="mt-10 text-small font-semibold uppercase tracking-[0.12em] text-taupe">Also from the enquiry</h2>
           <dl className="mt-3 divide-y divide-espresso/10 border-y border-espresso/10 text-small">
             <Row label="Preferred contact">{lead.contactMethod}</Row>
+            <Row label="Their time zone">{lead.timeZone && `${lead.timeZone.replace(/_/g, " ")}, now ${clockIn(lead.timeZone)}`}</Row>
             <Row label="Property status">{lead.propertyStatus}</Row>
             <Row label="Bedrooms">{lead.bedrooms}</Row>
             <Row label="Rooms">{lead.rooms.join(", ")}</Row>
             <Row label="Styles">{lead.styles.join(", ")}</Row>
             <Row label="Preferred start">{lead.startDate}</Row>
-            <Row label="Looking for">{lead.scope}</Row>
+            <Row label="Type of support">{lead.scope}</Row>
             <Row label="Attachments">
               {lead.files.length > 0 && (
                 <ul className="grid gap-1">
@@ -142,22 +145,30 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
             <Label text="Email address">
               <input name="email" type="email" defaultValue={lead.email} className="owner-field" />
             </Label>
-            <Label text="Phone number (+91)">
-              <input name="phone" inputMode="tel" defaultValue={lead.phone} className="owner-field" />
+            <Label text="Phone number" hint="With country code, e.g. +91">
+              <input name="phone" inputMode="tel" defaultValue={showPhone(lead.phone)} className="owner-field" />
             </Label>
-            <Label text="WhatsApp (+91)">
-              <input name="whatsapp" inputMode="tel" defaultValue={lead.whatsapp} className="owner-field" />
+            <Label text="WhatsApp" hint="With country code, e.g. +91">
+              <input name="whatsapp" inputMode="tel" defaultValue={showPhone(lead.whatsapp)} className="owner-field" />
+            </Label>
+            <Label text="Project country">
+              <select name="country" defaultValue={leadCountry(lead)} className="owner-field">
+                <option value="">—</option>
+                {countries.map((c) => (
+                  <option key={c.code}>{c.name}</option>
+                ))}
+              </select>
             </Label>
             <Label text="Project city">
               <input name="city" defaultValue={lead.city} className="owner-field" />
             </Label>
-            <Label text="State">
-              <select name="state" defaultValue={lead.state} className="owner-field">
-                <option value="">—</option>
-                {withCurrent(indianStates, lead.state).map((s) => (
-                  <option key={s}>{s}</option>
+            <Label text="State / region">
+              <input name="state" list="states" defaultValue={lead.state} className="owner-field" />
+              <datalist id="states">
+                {indianStates.map((s) => (
+                  <option key={s} value={s} />
                 ))}
-              </select>
+              </datalist>
             </Label>
             <Label text="Property type">
               <select name="propertyType" defaultValue={lead.propertyType} className="owner-field">
@@ -167,10 +178,17 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
                 ))}
               </select>
             </Label>
-            <Label text="Approximate area (sq ft)">
-              <input name="area" inputMode="numeric" defaultValue={lead.area ?? ""} className="owner-field" />
-            </Label>
-            <Label text="Estimated budget (INR)">
+            <div className="grid grid-cols-[1fr_6rem] items-end gap-2">
+              <Label text="Approximate area">
+                <input name="area" inputMode="numeric" defaultValue={lead.area ?? ""} className="owner-field" />
+              </Label>
+              <select name="areaUnit" aria-label="Area unit" defaultValue={lead.areaUnit ?? "sq ft"} className="owner-field">
+                {areaUnits.map((u) => (
+                  <option key={u}>{u}</option>
+                ))}
+              </select>
+            </div>
+            <Label text="Estimated budget">
               <select name="budget" defaultValue={lead.budget} className="owner-field">
                 <option value="">—</option>
                 {withCurrent(budgets, lead.budget).map((s) => (
@@ -210,6 +228,11 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
       </div>
     </OwnerFrame>
   );
+}
+
+/** "3:40 pm" where the customer is. */
+function clockIn(timeZone: string) {
+  return new Intl.DateTimeFormat("en-IN", { timeZone, hour: "numeric", minute: "2-digit", hour12: true, weekday: "short" }).format(new Date());
 }
 
 function Label({ text, hint, children }: { text: string; hint?: string; children: ReactNode }) {

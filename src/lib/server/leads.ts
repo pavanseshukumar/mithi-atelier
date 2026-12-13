@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AreaUnit } from "@/content/countries";
 import type { EnquirySource, LeadStatus } from "@/content/leads";
 import { store } from "./store";
 
@@ -19,23 +20,28 @@ export type Lead = {
 
   name: string;
   email: string;
+  /** "+49 15123456789". Older enquiries hold a bare Indian number: read both with showPhone(). */
   phone: string;
   whatsapp: string;
   contactMethod: string;
+  /** IANA name, e.g. "Europe/Berlin". Missing on older enquiries, like country and areaUnit below. */
+  timeZone?: string;
 
+  country?: string;
   city: string;
   state: string;
   propertyType: string;
   propertyStatus: string;
-  /** Approximate area in sq ft. */
+  /** Approximate area, in areaUnit (sq ft when missing). */
   area: number | null;
+  areaUnit?: AreaUnit;
   bedrooms: string;
 
   services: string[];
   rooms: string[];
   styles: string[];
 
-  /** INR range, as chosen. */
+  /** An INR range as chosen, or the customer's own in another currency: "EUR 30,000–40,000". */
   budget: string;
   startDate: string;
   timeline: string;

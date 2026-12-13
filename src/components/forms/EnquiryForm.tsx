@@ -4,28 +4,45 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enquiryOptions as o, indianStates } from "@/content/enquiry";
-import { stepSchemas } from "@/lib/enquiry-schema";
+import { areaUnits, countryByCode, currencies, usualUnit, type AreaUnit } from "@/content/countries";
+import { browserTimeZone, foreignBudget, guessCountry, toInternational, UNDECIDED } from "@/lib/global";
+import { missingState, stepSchemas } from "@/lib/enquiry-schema";
 import { leadRef } from "@/content/leads";
 import { validChoices, type StartChoices } from "@/lib/start-link";
 import { cn } from "@/lib/cn";
-import { Chips, Field, Honeypot, inputClass } from "./fields";
+import { AmountInput, Chips, countryOptions, Field, Honeypot, inputClass, PhoneInput, RadioCards } from "./fields";
+import { Select, type Option } from "./Select";
 
 type Data = {
   name: string;
   email: string;
+  /** ISO code of the country whose dialling code is used; the number is as typed. */
+  phoneCountry: string;
   phone: string;
+  whatsappCountry: string;
   whatsapp: string;
+  /** Ticked: WhatsApp is on the phone number above, and the WhatsApp field only mirrors it. */
+  whatsappSame: boolean;
   contactMethod: string;
+  timeZone: string;
+  /** Where the home is (ISO code). It may well not be where the customer lives. */
+  country: string;
   city: string;
   state: string;
   propertyType: string;
   size: string;
+  sizeUnit: AreaUnit;
   bedrooms: string;
   propertyStatus: string;
   requirements: string[];
   rooms: string[];
   styles: string[];
+  /** INR offers the atelier's ranges (budget); any other currency asks for the customer's own range. */
+  currency: string;
   budget: string;
+  amountFrom: string;
+  amountTo: string;
+  undecided: boolean;
   startDate: string;
   timeline: string;
   scope: string;
@@ -35,19 +52,29 @@ type Data = {
 const empty: Data = {
   name: "",
   email: "",
+  phoneCountry: "IN",
   phone: "",
+  whatsappCountry: "IN",
   whatsapp: "",
+  whatsappSame: false,
   contactMethod: "",
+  timeZone: "",
+  country: "",
   city: "",
   state: "",
   propertyType: "",
   size: "",
+  sizeUnit: "sq ft",
   bedrooms: "",
   propertyStatus: "",
   requirements: [],
   rooms: [],
   styles: [],
+  currency: "INR",
   budget: "",
+  amountFrom: "",
+  amountTo: "",
+  undecided: false,
   startDate: "",
   timeline: "",
   scope: "",
@@ -63,7 +90,23 @@ const steps = [
   { key: "review", title: "Review and Submit" },
 ] as const;
 
+/** The answers as the atelier receives them: whole phone numbers, a country name, one budget line. */
+function toPayload(d: Data) {
+  const { phoneCountry, whatsappCountry, whatsappSame, currency, amountFrom, amountTo, undecided, ...rest } = d;
+  const phone = toInternational(phoneCountry, d.phone);
+  return {
+    ...rest,
+    phone,
+    whatsapp: whatsappSame ? phone : toInternational(whatsappCountry, d.whatsapp),
+    country: countryByCode.get(d.country)?.name ?? "",
+    budget: currency === "INR" ? d.budget : undecided ? UNDECIDED : foreignBudget(currency, amountFrom, amountTo).value,
+  };
+}
+
 const STORAGE_KEY = "mithi-enquiry-draft";
+const BUDGET_HINT = "This is the overall budget for your interiors (furniture, materials, execution) — not the design fee, which we quote separately.";
+const stateOptions = indianStates.map((s) => ({ value: s, label: s }));
+const timelineOptions = [{ value: "", label: "No preference" }, ...o.timelines.map((t) => ({ value: t, label: t }))];
 type Errors = Partial<Record<keyof Data | "files" | "consent" | "form", string>>;
 type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string; id?: string };
 
@@ -78,6 +121,7 @@ export function EnquiryForm({
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<Data>(empty);
+  const [timeZones, setTimeZones] = useState<Option[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
@@ -91,13 +135,18 @@ export function EnquiryForm({
 
   // Restore a saved draft, then apply a service, style, room or home chosen on another page.
   useEffect(() => {
-    let next = empty;
+    // a first guess at the dialling code and time zone; the customer can change both
+    const guess = guessCountry();
+    let next: Data = { ...empty, phoneCountry: guess, whatsappCountry: guess, timeZone: browserTimeZone(), country: guess === "IN" ? "IN" : "" };
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) next = { ...empty, ...JSON.parse(saved) };
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Data> | null;
+      // a draft from before the form went global can only be Indian
+      if (saved && !saved.phoneCountry && (saved.phone || saved.state)) next = { ...next, phoneCountry: "IN", whatsappCountry: "IN", country: "IN" };
+      if (saved) next = { ...next, ...saved };
     } catch {}
     // a draft saved before the budget ranges changed: ask again rather than send a range we no longer offer
     if (next.budget && !budgets.includes(next.budget)) next = { ...next, budget: "" };
+    if (next.scope && !o.scope.some((s) => s.value === next.scope)) next = { ...next, scope: "" };
     const pre = preselect ? o.serviceToRequirements[preselect] : undefined;
     if (pre) next = { ...next, requirements: Array.from(new Set([...next.requirements, ...pre])) };
     const chosen = validChoices({ style, room, home });
@@ -107,11 +156,20 @@ export function EnquiryForm({
     // localStorage only exists after hydration; reading it during render would mismatch the server HTML.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(next);
+    // the browser's own list, so it is filled in here too
+    const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone").map((z) => (z === "Asia/Calcutta" ? "Asia/Kolkata" : z)) : [];
+    setTimeZones([
+      { value: "", label: "Prefer not to say" },
+      ...Array.from(new Set([...zones, next.timeZone].filter(Boolean)))
+        .sort()
+        .map((z) => ({ value: z, label: z.replace(/_/g, " "), keywords: z === "Asia/Kolkata" ? "India IST Calcutta" : undefined })),
+    ]);
     loaded.current = true;
   }, [preselect, style, room, home, budgets]);
 
   useEffect(() => {
-    if (!loaded.current || status.kind === "done") return;
+    // the untouched starting values are never saved: they would come back as a draft and hide the first guesses
+    if (!loaded.current || data === empty || status.kind === "done") return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {}
@@ -120,6 +178,23 @@ export function EnquiryForm({
   const set = <K extends keyof Data>(k: K, v: Data[K]) => {
     setData((d) => ({ ...d, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  /** Units and currency follow the home's country; a budget given in another currency is asked again. */
+  const setCountry = (country: string) => {
+    if (country === data.country) return;
+    setData((d) => {
+      const currency = countryByCode.get(country)?.currency ?? d.currency;
+      return {
+        ...d,
+        country,
+        state: "",
+        sizeUnit: d.size ? d.sizeUnit : usualUnit(country),
+        currency,
+        ...(currency === d.currency ? {} : { budget: "", amountFrom: "", amountTo: "", undecided: false }),
+      };
+    });
+    setErrors((e) => ({ ...e, country: undefined, state: undefined }));
   };
 
   const scrollTop = () => topRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -132,15 +207,18 @@ export function EnquiryForm({
       return !err;
     }
     if (key === "review") return true;
-    const schema = stepSchemas[key];
-    const r = schema.safeParse(data);
-    if (r.success) {
+    const payload = toPayload(data);
+    const r = stepSchemas[key].safeParse(payload);
+    const noState = key === "home" ? missingState(payload.country, data.state) : undefined;
+    if (r.success && !noState) {
       setErrors({});
       return true;
     }
-    const next: Errors = {};
-    for (const issue of r.error.issues) {
+    const next: Errors = noState ? { state: noState } : {};
+    if (key === "budget" && data.currency !== "INR") next.budget = foreignBudget(data.currency, data.amountFrom, data.amountTo).problem;
+    for (const issue of r.error?.issues ?? []) {
       const f = issue.path[0] as keyof Data;
+      if (f === "whatsapp" && data.whatsappSame) continue; // it is the phone number, which has its own message
       if (!next[f]) next[f] = issue.message;
     }
     setErrors(next);
@@ -172,7 +250,7 @@ export function EnquiryForm({
     }
     setStatus({ kind: "sending" });
     const body = new FormData();
-    body.set("data", JSON.stringify({ ...data, consent: true, submissionId: submissionKey(), website: honey }));
+    body.set("data", JSON.stringify({ ...toPayload(data), consent: true, submissionId: submissionKey(), website: honey }));
     files.forEach((f) => body.append("files", f));
     try {
       const res = await fetch("/api/enquiries", { method: "POST", body });
@@ -190,6 +268,26 @@ export function EnquiryForm({
   };
 
   const requirementLabel = useMemo(() => Object.fromEntries(o.requirements.map((r) => [r.value, r.label])), []);
+
+  const payload = toPayload(data);
+  const inIndia = data.country === "IN";
+  const bedroomsLabel = (n: string) => (inIndia ? `${n} BHK` : `${n} bedroom${n === "1" ? "" : "s"}`);
+  const currencyName = useMemo(() => {
+    const names = new Intl.DisplayNames("en", { type: "currency" });
+    return (c: string) => {
+      try {
+        return names.of(c) ?? c;
+      } catch {
+        return c;
+      }
+    };
+  }, []);
+
+  // the rupee first, then by name
+  const currencyOptions = useMemo(
+    () => currencies.map((c) => ({ value: c, label: currencyName(c), note: c })).sort((a, b) => Number(b.value === "INR") - Number(a.value === "INR") || a.label.localeCompare(b.label, "en")),
+    [currencyName],
+  );
 
   const arrived = validChoices({ style, room, home });
   const carried = [arrived.style, arrived.room, arrived.home].filter(Boolean).join(" · ");
@@ -252,25 +350,57 @@ export function EnquiryForm({
 
           {step === 0 && (
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
-              <Field id="name" label="Full name" error={errors.name} className="sm:col-span-2">
+              <Field id="name" label="Full name" error={errors.name}>
                 <input id="name" autoComplete="name" className={inputClass} value={data.name} onChange={(e) => set("name", e.target.value)} aria-invalid={!!errors.name} />
               </Field>
               <Field id="email" label="Email address" error={errors.email}>
                 <input id="email" type="email" autoComplete="email" className={inputClass} value={data.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!errors.email} />
               </Field>
-              <Field id="phone" label="Indian mobile number" error={errors.phone}>
-                <div className="flex items-end gap-3">
-                  <span className="pb-3 text-taupe">+91</span>
-                  <input id="phone" type="tel" inputMode="tel" autoComplete="tel-national" className={inputClass} value={data.phone} onChange={(e) => set("phone", e.target.value)} aria-invalid={!!errors.phone} placeholder="98xxx xxxxx" />
-                </div>
+              <Field id="phone" label="Phone number" error={errors.phone}>
+                <PhoneInput
+                  id="phone"
+                  label="Country code for your phone number"
+                  country={data.phoneCountry}
+                  number={data.phone}
+                  autoComplete="tel-national"
+                  invalid={!!errors.phone}
+                  onChange={({ country, number }) => {
+                    // the WhatsApp code follows until a WhatsApp number is given
+                    setData((d) => ({ ...d, phoneCountry: country, phone: number, whatsappCountry: d.whatsapp ? d.whatsappCountry : country }));
+                    setErrors((e) => ({ ...e, phone: undefined }));
+                  }}
+                />
+                <label className="mt-2 flex min-h-11 w-fit cursor-pointer items-center gap-3 text-small">
+                  <input
+                    type="checkbox"
+                    checked={data.whatsappSame}
+                    onChange={(e) => {
+                      set("whatsappSame", e.target.checked);
+                      setErrors((er) => ({ ...er, whatsapp: undefined }));
+                    }}
+                    className="size-5 shrink-0 accent-[var(--espresso)]"
+                  />
+                  WhatsApp is on this number too
+                </label>
               </Field>
-              <Field id="whatsapp" label="WhatsApp number, if different" optional error={errors.whatsapp}>
-                <div className="flex items-end gap-3">
-                  <span className="pb-3 text-taupe">+91</span>
-                  <input id="whatsapp" type="tel" inputMode="tel" className={inputClass} value={data.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} aria-invalid={!!errors.whatsapp} />
-                </div>
+              <Field id="whatsapp" label="WhatsApp number" optional={!data.whatsappSame} error={errors.whatsapp}>
+                <PhoneInput
+                  id="whatsapp"
+                  label="Country code for your WhatsApp number"
+                  country={data.whatsappSame ? data.phoneCountry : data.whatsappCountry}
+                  number={data.whatsappSame ? data.phone : data.whatsapp}
+                  disabled={data.whatsappSame}
+                  invalid={!!errors.whatsapp}
+                  onChange={({ country, number }) => {
+                    setData((d) => ({ ...d, whatsappCountry: country, whatsapp: number }));
+                    setErrors((e) => ({ ...e, whatsapp: undefined }));
+                  }}
+                />
               </Field>
-              <div className="sm:col-span-2">
+              <Field id="timeZone" label="Your time zone" optional error={errors.timeZone}>
+                <Select id="timeZone" value={data.timeZone} onChange={(v) => set("timeZone", v)} options={timeZones} placeholder="Choose one" invalid={!!errors.timeZone} />
+              </Field>
+              <div>
                 <Chips name="contactMethod" legend="Preferred contact method" options={o.contactMethods} value={data.contactMethod} onChange={(v) => set("contactMethod", v as string)} error={errors.contactMethod} />
               </div>
             </div>
@@ -278,32 +408,49 @@ export function EnquiryForm({
 
           {step === 1 && (
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
-              <Field id="city" label="City" error={errors.city}>
-                <input id="city" autoComplete="address-level2" className={inputClass} value={data.city} onChange={(e) => set("city", e.target.value)} aria-invalid={!!errors.city} />
+              <Field id="country" label="Country your home is in" error={errors.country} className="sm:col-span-2">
+                <Select id="country" value={data.country} onChange={setCountry} options={countryOptions} placeholder="Choose a country" invalid={!!errors.country} />
               </Field>
-              <Field id="state" label="State" error={errors.state}>
-                <select id="state" className={cn(inputClass, "appearance-none")} value={data.state} onChange={(e) => set("state", e.target.value)} aria-invalid={!!errors.state}>
-                  <option value="">Choose a state</option>
-                  {indianStates.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
+              <Field id="city" label="City or town" error={errors.city}>
+                <input id="city" className={inputClass} value={data.city} onChange={(e) => set("city", e.target.value)} aria-invalid={!!errors.city} />
+              </Field>
+              <Field id="state" label={inIndia ? "State" : "State, province or region"} optional={!inIndia} error={errors.state}>
+                {inIndia ? (
+                  <Select id="state" value={data.state} onChange={(v) => set("state", v)} options={stateOptions} placeholder="Choose a state" invalid={!!errors.state} />
+                ) : (
+                  <input id="state" className={inputClass} value={data.state} onChange={(e) => set("state", e.target.value)} />
+                )}
               </Field>
               <div className="sm:col-span-2">
                 <Chips name="propertyType" legend="Property type" options={o.propertyTypes} value={data.propertyType} onChange={(v) => set("propertyType", v as string)} error={errors.propertyType} />
               </div>
-              <Field id="size" label="Approximate size (sq ft)" optional error={errors.size}>
-                <input id="size" type="number" inputMode="numeric" min={50} className={inputClass} value={data.size} onChange={(e) => set("size", e.target.value)} aria-invalid={!!errors.size} placeholder="e.g. 1450" />
+              <Field id="size" label="Approximate size" optional error={errors.size}>
+                <div className="flex items-end gap-3">
+                  <input id="size" type="number" inputMode="decimal" min={5} step="any" className={inputClass} value={data.size} onChange={(e) => set("size", e.target.value)} aria-invalid={!!errors.size} placeholder={data.sizeUnit === "sq m" ? "e.g. 135" : "e.g. 1450"} />
+                  <div className="flex shrink-0 gap-1 pb-1" role="radiogroup" aria-label="Unit">
+                    {areaUnits.map((u) => (
+                      <button
+                        key={u}
+                        type="button"
+                        role="radio"
+                        aria-checked={data.sizeUnit === u}
+                        onClick={() => set("sizeUnit", u)}
+                        className={cn("min-h-11 rounded-full border px-3.5 text-small whitespace-nowrap transition-colors duration-300", data.sizeUnit === u ? "border-espresso bg-espresso text-ivory" : "border-espresso/25 hover:border-espresso")}
+                      >
+                        {u}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </Field>
               <Field id="bedrooms" label="Number of bedrooms" optional error={errors.bedrooms}>
-                <select id="bedrooms" className={cn(inputClass, "appearance-none")} value={data.bedrooms} onChange={(e) => set("bedrooms", e.target.value)}>
-                  <option value="">Not applicable</option>
-                  {["1", "2", "3", "4", "5", "6+"].map((n) => (
-                    <option key={n} value={n}>
-                      {n} BHK
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  id="bedrooms"
+                  placeholder="Not applicable"
+                  value={data.bedrooms}
+                  onChange={(v) => set("bedrooms", v)}
+                  options={[{ value: "", label: "Not applicable" }, ...["1", "2", "3", "4", "5", "6+"].map((n) => ({ value: n, label: bedroomsLabel(n) }))]}
+                />
               </Field>
               <div className="sm:col-span-2">
                 <Chips name="propertyStatus" legend="Property status" options={o.propertyStatuses} value={data.propertyStatus} onChange={(v) => set("propertyStatus", v as string)} error={errors.propertyStatus} />
@@ -321,29 +468,70 @@ export function EnquiryForm({
 
           {step === 3 && (
             <div className="mt-10 space-y-10">
-              <Chips
-                name="budget"
-                legend="Approximate interior project budget"
-                hint="This is the overall budget for your interiors (furniture, materials, execution) — not the design fee, which we quote separately."
-                options={budgets}
-                value={data.budget}
-                onChange={(v) => set("budget", v as string)}
-                error={errors.budget}
-              />
+              <Field id="currency" label="Currency" hint="Choose the one you plan your budget in." className="sm:max-w-sm">
+                <Select
+                  id="currency"
+                  value={data.currency}
+                  shown={`${data.currency} · ${currencyName(data.currency)}`}
+                  options={currencyOptions}
+                  onChange={(v) => {
+                    setData((d) => (d.currency === v ? d : { ...d, currency: v, budget: "" }));
+                    setErrors((er) => ({ ...er, budget: undefined }));
+                  }}
+                />
+              </Field>
+              {data.currency === "INR" ? (
+                <Chips name="budget" legend="Approximate interior project budget" hint={BUDGET_HINT} options={budgets} value={data.budget} onChange={(v) => set("budget", v as string)} error={errors.budget} />
+              ) : (
+                <fieldset aria-describedby={errors.budget ? "budget-error" : undefined}>
+                  <legend className="text-small font-medium">Approximate interior project budget</legend>
+                  <p className="mt-1 text-small text-taupe">{BUDGET_HINT}</p>
+                  <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                    {(["amountFrom", "amountTo"] as const).map((k) => (
+                      <Field key={k} id={k} label={k === "amountFrom" ? "From" : "To"}>
+                        <div className="flex items-end gap-3">
+                          <span className="pb-3 text-taupe">{data.currency}</span>
+                          <AmountInput
+                            id={k}
+                            value={data[k]}
+                            placeholder={k === "amountFrom" ? "e.g. 30,000" : "e.g. 40,000"}
+                            invalid={!!errors.budget}
+                            onChange={(v) => {
+                              setData((d) => ({ ...d, [k]: v, undecided: false }));
+                              setErrors((er) => ({ ...er, budget: undefined }));
+                            }}
+                          />
+                        </div>
+                      </Field>
+                    ))}
+                  </div>
+                  {errors.budget && (
+                    <p id="budget-error" role="alert" className="mt-2 text-small text-[#8a3324]">
+                      {errors.budget}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    aria-pressed={data.undecided}
+                    onClick={() => {
+                      setData((d) => ({ ...d, undecided: !d.undecided, amountFrom: "", amountTo: "" }));
+                      setErrors((er) => ({ ...er, budget: undefined }));
+                    }}
+                    className={cn("mt-5 min-h-11 rounded-full border px-4 py-2 text-small transition-colors duration-300", data.undecided ? "border-espresso bg-espresso text-ivory" : "border-espresso/25 hover:border-espresso")}
+                  >
+                    {UNDECIDED}
+                  </button>
+                </fieldset>
+              )}
               <div className="grid gap-8 sm:grid-cols-2">
                 <Field id="startDate" label="Expected start" optional>
                   <input id="startDate" type="month" className={inputClass} value={data.startDate} onChange={(e) => set("startDate", e.target.value)} />
                 </Field>
                 <Field id="timeline" label="Preferred completion timeline" optional>
-                  <select id="timeline" className={cn(inputClass, "appearance-none")} value={data.timeline} onChange={(e) => set("timeline", e.target.value)}>
-                    <option value="">Choose one</option>
-                    {o.timelines.map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
+                  <Select id="timeline" value={data.timeline} onChange={(v) => set("timeline", v)} options={timelineOptions} />
                 </Field>
               </div>
-              <Chips name="scope" legend="What are you looking for?" optional options={o.scope} value={data.scope} onChange={(v) => set("scope", v as string)} />
+              <RadioCards name="scope" legend="Type of support preferred" optional options={o.scope} value={data.scope} onChange={(v) => set("scope", v)} />
               <Field id="notes" label="Anything else we should know?" optional>
                 <textarea id="notes" rows={4} className={cn(inputClass, "resize-y")} value={data.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Your family, your rituals, what you love about your current home…" />
               </Field>
@@ -404,8 +592,8 @@ export function EnquiryForm({
             <div className="mt-10">
               <dl className="divide-y divide-espresso/15 border-y border-espresso/15">
                 {[
-                  { at: 0, title: "You", rows: [data.name, data.email, `+91 ${national(data.phone)}`, data.whatsapp && `WhatsApp +91 ${national(data.whatsapp)}`, `Prefers ${data.contactMethod.toLowerCase()}`] },
-                  { at: 1, title: "Your home", rows: [`${data.city}, ${data.state}`, data.propertyType, data.size && `${data.size} sq ft`, data.bedrooms && `${data.bedrooms} BHK`, data.propertyStatus] },
+                  { at: 0, title: "You", rows: [data.name, data.email, data.whatsappSame ? `${payload.phone} (also WhatsApp)` : payload.phone, !data.whatsappSame && payload.whatsapp && `WhatsApp ${payload.whatsapp}`, `Prefers ${data.contactMethod === "WhatsApp" ? "WhatsApp" : data.contactMethod.toLowerCase()}`, data.timeZone && `Time zone: ${data.timeZone.replace(/_/g, " ")}`] },
+                  { at: 1, title: "Your home", rows: [[data.city, data.state, payload.country].filter(Boolean).join(", "), data.propertyType, data.size && `${data.size} ${data.sizeUnit}`, data.bedrooms && bedroomsLabel(data.bedrooms), data.propertyStatus] },
                   {
                     at: 2,
                     title: "Requirements",
@@ -415,7 +603,7 @@ export function EnquiryForm({
                       data.styles.length ? `Style: ${data.styles.join(", ")}` : "",
                     ],
                   },
-                  { at: 3, title: "Budget & timeline", rows: [data.budget, data.startDate && `Start ${data.startDate}`, data.timeline, data.scope, data.notes] },
+                  { at: 3, title: "Budget & timeline", rows: [payload.budget, data.startDate && `Start ${data.startDate}`, data.timeline, data.scope, data.notes] },
                   { at: 4, title: "Documents", rows: [files.length ? `${files.length} file${files.length > 1 ? "s" : ""} attached` : "None"] },
                 ].map((s) => (
                   <div key={s.title} className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr_auto] sm:gap-6">
@@ -501,9 +689,4 @@ function fileError(files: File[]): string | undefined {
   const big = files.find((f) => f.size > o.files.maxBytes);
   if (big) return `"${big.name}" is larger than ${o.files.maxBytes / 1024 / 1024} MB.`;
   return undefined;
-}
-
-/** Shows a number without whatever prefix the person typed (+91, 0091, 0). */
-function national(v: string) {
-  return v.replace(/[\s-]/g, "").replace(/^(\+91|0091|91(?=\d{10}$)|0)/, "");
 }

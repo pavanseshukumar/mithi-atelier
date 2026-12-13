@@ -15,14 +15,14 @@ export function Footer() {
   return (
     <footer className="footer-reveal bg-espresso-deep text-ivory">
       <div className="frame pt-16 md:pt-20">
-        <div className="grid gap-12 md:grid-cols-12">
+        <div className="grid gap-12 md:grid-cols-12 md:gap-x-6 lg:gap-x-12">
           <div className="md:col-span-5">
             <p className="serif text-[clamp(2rem,1.4rem+2vw,3.25rem)] leading-[1.05] italic">Every home begins with a story.</p>
             <Link href="/start-your-project" className="btn btn-ivory mt-8">
               <span>Start Your Project</span>
             </Link>
           </div>
-          <div className="md:col-span-3 md:col-start-7">
+          <div className="md:col-span-3 lg:col-start-7">
             <p className="label text-stone">Explore</p>
             <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[1.0625rem] md:grid-cols-1">
               {[...nav.slice(1), { label: "Mithi Online", href: "/mithi-online" }].map((n) => (
@@ -34,7 +34,7 @@ export function Footer() {
               ))}
             </ul>
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-4 lg:col-span-3">
             <p className="label text-stone">Studio</p>
             <p className="mt-5 text-ivory/85">{settings.serviceArea}.</p>
             <ul className="mt-4 space-y-2.5 text-[1.0625rem]">

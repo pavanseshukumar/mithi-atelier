@@ -1,5 +1,5 @@
 import { images } from "./images";
-import type { Picture } from "./site";
+import { drive, type Picture } from "./site";
 
 /** A word for a blank in the closing sentence. */
 type Choice = { value: string; text: string; picture?: Picture };
@@ -10,18 +10,8 @@ export const home = {
     text: "Thoughtfully designed interiors that reflect your personality, celebrate your story and make everyday living feel extraordinary.",
     primary: { label: "Start Your Project", href: "/start-your-project" },
     secondary: { label: "Explore Our Work", href: "/portfolio" },
-    /**
-     * Chosen by the owner's team from Pinterest (pin 140806235024352). BEFORE LAUNCH: its creator and licence
-     * are unknown, so get permission or replace it. It is kept out of content/images, and so off /credits,
-     * because there is no one to credit yet. Only 1024 px wide: swap in a larger file if one is found.
-     * The previous picture was images.livingBeamedArches.
-     */
-    picture: {
-      src: "/images/hero-living-room.jpg",
-      width: 1024,
-      height: 1024,
-      alt: "A bright living room with a cream corner sofa, a low white table and a softly lit panelled wall",
-    } as Picture,
+    /** Served from Google Drive by its link; keep the file shared as "Anyone with the link". */
+    picture: drive("1QAYJk83JmN8c3-582HgxFSWG2A2x5bzJ", 1672, 941, "A sunlit living room with a cream corner sofa, a round wooden coffee table, a cane sideboard and a paper lantern"),
   },
   intro: {
     heading: "More Than Spaces. A Reflection of You.",
