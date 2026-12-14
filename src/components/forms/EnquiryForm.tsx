@@ -10,7 +10,9 @@ import { missingState, stepSchemas } from "@/lib/enquiry-schema";
 import { leadRef } from "@/content/leads";
 import { validChoices, type StartChoices } from "@/lib/start-link";
 import { cn } from "@/lib/cn";
+import { monthName } from "@/lib/month";
 import { AmountInput, Chips, countryOptions, Field, Honeypot, inputClass, PhoneInput, RadioCards } from "./fields";
+import { MonthPicker } from "./MonthPicker";
 import { Select, type Option } from "./Select";
 
 type Data = {
@@ -97,6 +99,7 @@ function toPayload(d: Data) {
   return {
     ...rest,
     phone,
+    timeZone: d.timeZone === NO_ZONE ? "" : d.timeZone,
     whatsapp: whatsappSame ? phone : toInternational(whatsappCountry, d.whatsapp),
     country: countryByCode.get(d.country)?.name ?? "",
     budget: currency === "INR" ? d.budget : undecided ? UNDECIDED : foreignBudget(currency, amountFrom, amountTo).value,
@@ -106,7 +109,10 @@ function toPayload(d: Data) {
 const STORAGE_KEY = "mithi-enquiry-draft";
 const BUDGET_HINT = "This is the overall budget for your interiors (furniture, materials, execution) — not the design fee, which we quote separately.";
 const stateOptions = indianStates.map((s) => ({ value: s, label: s }));
-const timelineOptions = [{ value: "", label: "No preference" }, ...o.timelines.map((t) => ({ value: t, label: t }))];
+/** Real answers, not blanks: the field shows them, so it is clear the question was answered. */
+const NO_ZONE = "Prefer not to say";
+const NO_BEDROOMS = "Not applicable";
+const timelineOptions = ["No preference", ...o.timelines].map((t) => ({ value: t, label: t }));
 type Errors = Partial<Record<keyof Data | "files" | "consent" | "form", string>>;
 type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string; id?: string };
 
@@ -159,8 +165,8 @@ export function EnquiryForm({
     // the browser's own list, so it is filled in here too
     const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone").map((z) => (z === "Asia/Calcutta" ? "Asia/Kolkata" : z)) : [];
     setTimeZones([
-      { value: "", label: "Prefer not to say" },
-      ...Array.from(new Set([...zones, next.timeZone].filter(Boolean)))
+      { value: NO_ZONE, label: NO_ZONE },
+      ...Array.from(new Set([...zones, next.timeZone].filter((z) => z && z !== NO_ZONE)))
         .sort()
         .map((z) => ({ value: z, label: z.replace(/_/g, " "), keywords: z === "Asia/Kolkata" ? "India IST Calcutta" : undefined })),
     ]);
@@ -446,10 +452,9 @@ export function EnquiryForm({
               <Field id="bedrooms" label="Number of bedrooms" optional error={errors.bedrooms}>
                 <Select
                   id="bedrooms"
-                  placeholder="Not applicable"
                   value={data.bedrooms}
                   onChange={(v) => set("bedrooms", v)}
-                  options={[{ value: "", label: "Not applicable" }, ...["1", "2", "3", "4", "5", "6+"].map((n) => ({ value: n, label: bedroomsLabel(n) }))]}
+                  options={[{ value: NO_BEDROOMS, label: NO_BEDROOMS }, ...["1", "2", "3", "4", "5", "6+"].map((n) => ({ value: n, label: bedroomsLabel(n) }))]}
                 />
               </Field>
               <div className="sm:col-span-2">
@@ -525,7 +530,7 @@ export function EnquiryForm({
               )}
               <div className="grid gap-8 sm:grid-cols-2">
                 <Field id="startDate" label="Expected start" optional>
-                  <input id="startDate" type="month" className={inputClass} value={data.startDate} onChange={(e) => set("startDate", e.target.value)} />
+                  <MonthPicker id="startDate" label="Expected start" value={data.startDate} onChange={(v) => set("startDate", v)} />
                 </Field>
                 <Field id="timeline" label="Preferred completion timeline" optional>
                   <Select id="timeline" value={data.timeline} onChange={(v) => set("timeline", v)} options={timelineOptions} />
@@ -592,8 +597,8 @@ export function EnquiryForm({
             <div className="mt-10">
               <dl className="divide-y divide-espresso/15 border-y border-espresso/15">
                 {[
-                  { at: 0, title: "You", rows: [data.name, data.email, data.whatsappSame ? `${payload.phone} (also WhatsApp)` : payload.phone, !data.whatsappSame && payload.whatsapp && `WhatsApp ${payload.whatsapp}`, `Prefers ${data.contactMethod === "WhatsApp" ? "WhatsApp" : data.contactMethod.toLowerCase()}`, data.timeZone && `Time zone: ${data.timeZone.replace(/_/g, " ")}`] },
-                  { at: 1, title: "Your home", rows: [[data.city, data.state, payload.country].filter(Boolean).join(", "), data.propertyType, data.size && `${data.size} ${data.sizeUnit}`, data.bedrooms && bedroomsLabel(data.bedrooms), data.propertyStatus] },
+                  { at: 0, title: "You", rows: [data.name, data.email, data.whatsappSame ? `${payload.phone} (also WhatsApp)` : payload.phone, !data.whatsappSame && payload.whatsapp && `WhatsApp ${payload.whatsapp}`, `Prefers ${data.contactMethod === "WhatsApp" ? "WhatsApp" : data.contactMethod.toLowerCase()}`, payload.timeZone && `Time zone: ${payload.timeZone.replace(/_/g, " ")}`] },
+                  { at: 1, title: "Your home", rows: [[data.city, data.state, payload.country].filter(Boolean).join(", "), data.propertyType, data.size && `${data.size} ${data.sizeUnit}`, data.bedrooms && (data.bedrooms === NO_BEDROOMS ? "Bedrooms: not applicable" : bedroomsLabel(data.bedrooms)), data.propertyStatus] },
                   {
                     at: 2,
                     title: "Requirements",
@@ -603,7 +608,7 @@ export function EnquiryForm({
                       data.styles.length ? `Style: ${data.styles.join(", ")}` : "",
                     ],
                   },
-                  { at: 3, title: "Budget & timeline", rows: [payload.budget, data.startDate && `Start ${data.startDate}`, data.timeline, data.scope, data.notes] },
+                  { at: 3, title: "Budget & timeline", rows: [payload.budget, data.startDate && `Start: ${monthName(data.startDate)}`, data.timeline && `Completion: ${data.timeline}`, data.scope, data.notes] },
                   { at: 4, title: "Documents", rows: [files.length ? `${files.length} file${files.length > 1 ? "s" : ""} attached` : "None"] },
                 ].map((s) => (
                   <div key={s.title} className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr_auto] sm:gap-6">

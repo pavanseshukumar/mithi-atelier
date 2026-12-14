@@ -9,6 +9,7 @@ import { requireOwner } from "@/lib/server/auth";
 import { getLead } from "@/lib/server/leads";
 import { getBudgetOptions } from "@/lib/server/options";
 import { phoneDigits, showPhone } from "@/lib/global";
+import { monthName } from "@/lib/month";
 import { formatIST, leadCountry } from "@/lib/server/lead-filters";
 import { setArchivedAction, updateDetailsAction, updateFollowUpAction } from "../../actions";
 import { Notice, OwnerFrame, StatusPill } from "../../OwnerFrame";
@@ -108,7 +109,7 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
             <Row label="Bedrooms">{lead.bedrooms}</Row>
             <Row label="Rooms">{lead.rooms.join(", ")}</Row>
             <Row label="Styles">{lead.styles.join(", ")}</Row>
-            <Row label="Preferred start">{lead.startDate}</Row>
+            <Row label="Preferred start">{monthName(lead.startDate)}</Row>
             <Row label="Type of support">{lead.scope}</Row>
             <Row label="Attachments">
               {lead.files.length > 0 && (

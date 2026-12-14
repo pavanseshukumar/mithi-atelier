@@ -28,7 +28,7 @@ export const stepSchemas = {
     propertyType: z.enum(o.propertyTypes as [string, ...string[]], { error: "Choose a property type" }),
     size: z.coerce.number().min(5, "Enter the approximate size").max(1_000_000, "Enter the approximate size").optional().or(z.literal("")),
     sizeUnit: z.enum(areaUnits).optional(),
-    bedrooms: optionalText(10),
+    bedrooms: optionalText(20),
     propertyStatus: z.enum(o.propertyStatuses as [string, ...string[]], { error: "Choose the property status" }),
   }),
   requirements: z.object({

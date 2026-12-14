@@ -83,8 +83,7 @@ export function Select({
   const searchable = options.length > SEARCH_FROM;
   const results = search(options, query);
   const current = options.find((o) => o.value === value);
-  // an empty choice ("Prefer not to say") only clears the field, which then asks again
-  const text = shown ?? (value ? current?.label : undefined);
+  const text = shown ?? current?.label;
 
   const show = () => {
     if (disabled || open) return;
