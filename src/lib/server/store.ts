@@ -33,9 +33,22 @@ function onNetlify() {
   );
 }
 
+/**
+ * Next wraps fetch and hands out copies of each response. Netlify's client cancels the body of a "not found"
+ * answer and waits for that, which on such a copy never ends: reading a missing record hung until the host
+ * stopped the function. Passing a signal opts out of the copies, and an error's body is dropped here, so
+ * there is nothing left to cancel. The signal also ends a request that stalls.
+ */
+const blobFetch: typeof fetch = async (input, init) => {
+  const res = await fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+  if (res.ok) return res;
+  void res.body?.cancel().catch(() => {});
+  return new Response(null, { status: res.status, statusText: res.statusText, headers: res.headers });
+};
+
 async function netlifyStore(): Promise<Store> {
   const { getStore } = await import("@netlify/blobs");
-  const s = getStore({ name: STORE_NAME, consistency: "strong" });
+  const s = getStore({ name: STORE_NAME, consistency: "strong", fetch: blobFetch });
   return {
     async getJSON<T>(key: string) {
       return ((await s.get(key, { type: "json" })) as T | null) ?? null;
