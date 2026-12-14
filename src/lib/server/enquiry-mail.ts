@@ -6,7 +6,7 @@ import { showPhone } from "@/lib/global";
 import { monthName } from "@/lib/month";
 import { leadCountry } from "./lead-filters";
 import { getLead, type Lead, type MailOutcome, type MailState } from "./leads";
-import { mailStatus, mayAutoReply, publicUrl, sendAlert, sendMail } from "./mail";
+import { countAutoReply, mailStatus, mayAutoReply, publicUrl, sendAlert, sendMail } from "./mail";
 import { store } from "./store";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -108,10 +108,13 @@ export async function getMailState(lead: Lead): Promise<MailState> {
   return { alert: alert ?? lead.mail?.alert, confirmation: confirmation ?? lead.mail?.confirmation };
 }
 
-async function deliver(l: Lead, kind: MailKind): Promise<MailOutcome> {
+async function deliver(l: Lead, kind: MailKind, byOwner: boolean): Promise<MailOutcome> {
   const at = new Date().toISOString();
-  if (kind === "confirmation" && !(await mayAutoReply(l.email))) return { ok: false, at, reason: "held" };
+  // the limit is against strangers misusing the form; the owner may always send
+  if (kind === "confirmation" && !byOwner && !(await mayAutoReply(l.email))) return { ok: false, at, reason: "held" };
   const r = kind === "alert" ? await sendAlert(alert(l)) : await sendMail({ to: l.email, ...confirmation(l), auto: "auto-replied" });
+  if (r.ok && kind === "confirmation") await countAutoReply(l.email).catch((e) => console.error("[mail] could not count", e));
+  if (r.ok) console.log(`[mail] ${kind} accepted by the mail provider`);
   return r.ok ? { ok: true, at, messageId: r.messageId } : { ok: false, at, reason: r.reason };
 }
 
@@ -126,7 +129,7 @@ export async function sendEnquiryMail(l: Lead, kind: MailKind, again = false): P
     const key = mailKey(l.id, kind);
     const started: MailOutcome = { ok: false, at: new Date().toISOString(), reason: "interrupted" };
     if (!(await s.setJSON(key, started, { onlyIfNew: !again }))) return;
-    await s.setJSON(key, await deliver(l, kind));
+    await s.setJSON(key, await deliver(l, kind, again));
   } catch (e) {
     console.error(`[mail] ${kind} failed`, e);
   }

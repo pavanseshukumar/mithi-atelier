@@ -1,5 +1,5 @@
 import { clientKey, rateLimited } from "@/lib/rate-limit";
-import { sendEnquiryMail } from "@/lib/server/enquiry-mail";
+import { getMailState, sendEnquiryMail } from "@/lib/server/enquiry-mail";
 import { getLead } from "@/lib/server/leads";
 
 const OPEN_FOR_MS = 2 * 60 * 60 * 1000;
@@ -18,6 +18,7 @@ export async function POST(req: Request) {
   const lead = await getLead(q.get("id") ?? "");
   if (!lead || Date.now() - Date.parse(lead.createdAt) > OPEN_FOR_MS) return Response.json({ ok: false }, { status: 404 });
   await sendEnquiryMail(lead, kind);
-  // the outcome is for the dashboard, not for whoever calls this
-  return Response.json({ ok: true });
+  // only a short code ("held", "sign-in"…), so a problem on the live site can be seen without the server's log
+  const outcome = (await getMailState(lead))[kind];
+  return Response.json({ ok: true, sent: outcome?.ok ?? false, reason: outcome ? outcome.reason : "not-configured" });
 }

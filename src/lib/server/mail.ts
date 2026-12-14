@@ -108,16 +108,22 @@ export const sendAlert = (m: Omit<Mail, "to" | "auto">) => sendMail({ ...m, to: 
 const PER_ADDRESS = 3;
 const PER_DAY = 100;
 
-async function count(key: string, limit: number): Promise<boolean> {
-  const s = await store();
-  const n = (await s.getJSON<{ n: number }>(key))?.n ?? 0;
-  if (n >= limit) return false;
-  await s.setJSON(key, { n: n + 1 });
-  return true;
-}
+/** "v2" because the first counts also included emails that never went out. */
+const keysFor = (address: string) => {
+  const day = `mail/auto-v2/${new Date().toISOString().slice(0, 10)}`;
+  return { mine: `${day}/${createHash("sha256").update(address.trim().toLowerCase()).digest("hex").slice(0, 32)}`, all: `${day}/all` };
+};
+const sentSoFar = async (key: string) => (await (await store()).getJSON<{ n: number }>(key))?.n ?? 0;
 
 export async function mayAutoReply(address: string): Promise<boolean> {
-  const day = new Date().toISOString().slice(0, 10);
-  const who = createHash("sha256").update(address.trim().toLowerCase()).digest("hex").slice(0, 32);
-  return (await count(`mail/auto/${day}/${who}`, PER_ADDRESS)) && (await count(`mail/auto/${day}/all`, PER_DAY));
+  const k = keysFor(address);
+  const [mine, all] = await Promise.all([sentSoFar(k.mine), sentSoFar(k.all)]);
+  return mine < PER_ADDRESS && all < PER_DAY;
+}
+
+/** Only for emails that really went out: failed attempts must not use up someone's confirmations. */
+export async function countAutoReply(address: string): Promise<void> {
+  const s = await store();
+  const k = keysFor(address);
+  await Promise.all([k.mine, k.all].map(async (key) => s.setJSON(key, { n: (await sentSoFar(key)) + 1 })));
 }
