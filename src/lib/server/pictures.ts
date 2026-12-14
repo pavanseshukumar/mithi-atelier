@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { pictureSlots } from "@/content/picture-slots";
 import type { Picture } from "@/content/site";
 import { driveUrl } from "@/lib/drive";
+import { SHELL_STALE } from "./cache";
 import { store } from "./store";
 
 const KEY = "content/pictures";
@@ -36,12 +37,12 @@ export async function getSitePictures(): Promise<Record<string, Picture | null>>
   let changes: Changes = {};
   try {
     changes = await readPictureChanges();
-    cacheLife({ stale: 60, revalidate: 900, expire: 30 * 24 * 3600 });
+    cacheLife({ stale: SHELL_STALE, revalidate: 900, expire: 30 * 24 * 3600 });
   } catch (e) {
     // the owner's pictures are out of reach, as they may be while the site is being built on the host:
     // show the originals, and look again as soon as the page is asked for
     console.warn("[pictures] could not be read, using the originals:", e instanceof Error ? e.name : e);
-    cacheLife({ stale: 30, revalidate: 1, expire: 30 * 24 * 3600 });
+    cacheLife({ stale: SHELL_STALE, revalidate: 1, expire: 30 * 24 * 3600 });
   }
   return Object.fromEntries(pictureSlots.map((s) => [s.id, applyChange(s.original, changes[s.id])]));
 }

@@ -70,7 +70,7 @@ export default async function ServicesPage() {
       </PageHeader>
 
       {services.map((s, i) => (
-        <section key={s.slug} id={s.slug} aria-labelledby={`${s.slug}-title`} className="frame scroll-mt-24 py-20 md:py-32">
+        <section key={s.slug} id={s.slug} aria-labelledby={`${s.slug}-title`} className="frame jump-section py-20 [--pad:5rem] md:py-32 md:[--pad:8rem]">
           <div className="grid-12 items-start gap-y-10">
             <div className={i % 2 === 0 ? "col-span-12 md:col-span-5" : "col-span-12 md:order-2 md:col-span-5 md:col-start-8"}>
               <Photo picture={pictures[i]} ratio="4 / 5" sizes="(min-width: 768px) 40vw, 100vw" speed={0.06} />
@@ -79,28 +79,28 @@ export default async function ServicesPage() {
               <p data-r className="label text-taupe">
                 {String(i + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}
               </p>
-              <h2 id={`${s.slug}-title`} data-r className="mt-5 text-[clamp(2.3rem,1.5rem+2.6vw,4rem)] leading-[1.02]">
+              <h2 id={`${s.slug}-title`} data-r className="mt-5 text-[clamp(2.3rem,1.5rem+2.6vw,4rem)] leading-[1.02] short:mt-3 short:text-[clamp(2.3rem,1rem+2.4vw,3rem)]">
                 {s.title}
               </h2>
-              <p data-r className="mt-7 max-w-[54ch] text-[1.125rem] text-espresso/90">
+              <p data-r className="mt-7 max-w-[54ch] text-[1.125rem] text-espresso/90 short:mt-4 short:text-[1rem]">
                 {s.description}
               </p>
-              <h3 data-r className="label mt-10 text-taupe">
+              <h3 data-r className="label mt-10 text-taupe short:mt-6">
                 Services include
               </h3>
-              <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-x-8 sm:grid-cols-2 short:mt-3">
                 {s.includes.map((inc) => (
-                  <li key={inc} data-r className="border-t border-espresso/15 py-3">
+                  <li key={inc} data-r className="border-t border-espresso/15 py-3 short:py-1.5">
                     {inc}
                   </li>
                 ))}
               </ul>
               {s.note && (
-                <p data-r className="mt-6 max-w-[60ch] text-small text-taupe">
+                <p data-r className="mt-6 max-w-[60ch] text-small text-taupe short:mt-3">
                   {s.note}
                 </p>
               )}
-              <div data-r className="mt-10">
+              <div className="mt-10 short:mt-5">
                 <Button href={`/start-your-project?service=${s.slug}`} short="Make an Enquiry">
                   Enquire about this service
                 </Button>

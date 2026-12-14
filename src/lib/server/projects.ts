@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { seedProjects, withPlaceholders, type Project } from "@/content/projects";
 import { fromSeed, toProject, type ProjectInput, type ProjectStatus } from "@/lib/project-form";
+import { SHELL_STALE } from "./cache";
 import { store } from "./store";
 
 const KEY = "content/projects";
@@ -40,11 +41,11 @@ export async function getProjects(): Promise<Project[]> {
   let doc: Doc = { projects: {}, order: [] };
   try {
     doc = await read();
-    cacheLife({ stale: 60, revalidate: 900, expire: 30 * 24 * 3600 });
+    cacheLife({ stale: SHELL_STALE, revalidate: 900, expire: 30 * 24 * 3600 });
   } catch (e) {
     // out of reach, as it may be while the site is being built on the host: look again when a page is asked for
     console.warn("[projects] could not be read, using those in the code:", e instanceof Error ? e.name : e);
-    cacheLife({ stale: 30, revalidate: 1, expire: 30 * 24 * 3600 });
+    cacheLife({ stale: SHELL_STALE, revalidate: 1, expire: 30 * 24 * 3600 });
   }
   return merge(doc)
     .filter((p) => p.status !== "private")

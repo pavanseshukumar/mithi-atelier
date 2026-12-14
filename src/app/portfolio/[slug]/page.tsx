@@ -6,6 +6,8 @@ import { getProjects } from "@/lib/server/projects";
 // A project published after the build: its first visitor waits for the finished page. Without this they were
 // served the shell made at build time, which did not know the project and said "page not found".
 export const ensureStatic = "navigation";
+// That wait is intended: the whole page depends on which project it is, so there is nothing to show before it.
+export const instant = false;
 
 const find = async (slug: string) => (await getProjects()).find((p) => p.slug === slug) ?? null;
 

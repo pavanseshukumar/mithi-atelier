@@ -13,7 +13,7 @@ import { Button } from "./Button";
 export function Packages({ id = "packages" }: { id?: string }) {
   const visible = packages.filter((p) => p.visible);
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 py-28 md:py-40">
+    <section id={id} aria-labelledby={`${id}-title`} className="jump-section py-28 [--pad:7rem] md:py-40 md:[--pad:10rem]">
       <div className="frame">
         <div className="grid-12 items-end gap-y-6">
           <h2 id={`${id}-title`} data-r className="col-span-12 text-h2 md:col-span-7">

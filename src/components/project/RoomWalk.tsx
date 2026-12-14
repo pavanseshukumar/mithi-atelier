@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { ProjectRoom } from "@/content/projects";
+import { CarouselButtons, useCarousel } from "@/components/ui/carousel";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -11,21 +12,21 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 /**
  * Template · Room-by-room walkthrough. The rooms as large photographs in a sideways row on an
  * espresso field. Scrolling the page walks through them: the row holds in place and slides,
- * settling on each room, with a count and a hairline that fills as you go. With reduced motion
- * the row is swiped (or shift-scrolled) by hand.
+ * settling on each room, with a count and a hairline that fills as you go. On phones it is a
+ * carousel like Our Services instead: swiped, or moved with the two buttons, and not tied to the
+ * page's scroll. With reduced motion the row is moved by hand at every width.
  */
 export function RoomWalk({ rooms, name }: { rooms: ProjectRoom[]; name: string }) {
-  const [active, setActive] = useState(0);
   const [linked, setLinked] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLUListElement>(null);
+  const { track, active, setActive, edge, read, go } = useCarousel(linked);
   const last = rooms.length - 1;
 
   useGSAP(
     () => {
       if (last < 1) return;
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         const ul = track.current!;
         const cards = Array.from(ul.querySelectorAll<HTMLElement>("[data-card]"));
         const distance = () => cards[last].offsetLeft - cards[0].offsetLeft;
@@ -55,32 +56,22 @@ export function RoomWalk({ rooms, name }: { rooms: ProjectRoom[]; name: string }
     { scope: root },
   );
 
-  const onScroll = () => {
-    if (linked || !track.current) return;
-    const el = track.current;
-    const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-card]"));
-    const left = el.scrollLeft;
-    let best = 0;
-    cards.forEach((c, i) => {
-      if (Math.abs(c.offsetLeft - cards[0].offsetLeft - left) < Math.abs(cards[best].offsetLeft - cards[0].offsetLeft - left)) best = i;
-    });
-    setActive(best);
-  };
-
   return (
     <section id="rooms" data-template="rooms" aria-labelledby="rooms-title" className="mb-24 scroll-mt-24 md:mb-36">
-      <div ref={root} className="flex min-h-svh flex-col justify-center overflow-hidden bg-espresso-deep py-14 text-ivory md:py-16">
-        <div className="frame flex flex-wrap items-end justify-between gap-4">
-          <h2 id="rooms-title" className="text-h2">
+      <div ref={root} className="flex flex-col justify-center overflow-hidden bg-espresso-deep py-20 text-ivory md:min-h-svh md:py-16">
+        <div className="frame flex flex-wrap items-center justify-between gap-x-3 gap-y-4 md:items-end md:gap-x-4">
+          <h2 id="rooms-title" className="text-h2 whitespace-nowrap max-md:text-[clamp(1.6rem,calc((100vw-152px)/6.5),2.75rem)]">
             Room by <em className="italic">Room</em>
           </h2>
-          <p className="text-small text-ivory/70">A walk through the home, in the order you would enter it.</p>
+          {last > 0 && <CarouselButtons item="room" controls="rooms-carousel" edge={edge} go={go} className="md:hidden" />}
+          <p className="w-full text-small text-ivory/70 md:w-auto">A walk through the home, in the order you would enter it.</p>
         </div>
 
         <ul
           ref={track}
-          onScroll={onScroll}
-          className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-[var(--m)] [scroll-padding-inline:var(--m)] [scrollbar-width:none] will-change-transform md:mt-12 md:gap-6 [&::-webkit-scrollbar]:hidden"
+          id="rooms-carousel"
+          onScroll={read}
+          className="relative mt-10 flex snap-x snap-mandatory gap-3 sm:gap-4 overflow-x-auto overscroll-x-contain px-[var(--m)] [scroll-padding-inline:var(--m)] [scrollbar-width:none] md:will-change-transform md:mt-12 md:gap-6 [&::-webkit-scrollbar]:hidden"
           aria-label={`${name}: rooms`}
         >
           {rooms.map((r, i) => (
@@ -102,8 +93,8 @@ export function RoomWalk({ rooms, name }: { rooms: ProjectRoom[]; name: string }
               </figure>
             </li>
           ))}
-          {/* lets the last room come to rest at the start edge */}
-          <li aria-hidden className="w-[calc(16%-1rem)] shrink-0 md:w-[calc(100vw-min(64vw,1040px)-var(--m)*2-1.5rem)]" />
+          {/* from tablets up, lets the last room come to rest at the start edge */}
+          <li aria-hidden className="hidden shrink-0 md:block md:w-[calc(100vw-min(64vw,1040px)-var(--m)*2-1.5rem)]" />
         </ul>
 
         <div className="frame mt-8 flex items-center gap-5" aria-hidden>

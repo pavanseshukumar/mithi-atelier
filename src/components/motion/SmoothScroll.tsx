@@ -70,13 +70,13 @@ export function scrollToTop() {
 }
 
 /**
- * Glides to a section on the page, leaving room for the fixed header: through Lenis on desktop,
+ * Glides to a section on the page: through Lenis on desktop,
  * natively on touch. Reduced motion jumps. The hash is updated without a second jump.
  */
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  // The section's own scroll-margin-top clears the fixed header (Lenis reads it too); 90px if it has none.
+  // The section's own scroll-margin-top says where it rests (Lenis reads it too); 90px below the top if it has none.
   const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lenis = activeLenis?.current?.lenis;
