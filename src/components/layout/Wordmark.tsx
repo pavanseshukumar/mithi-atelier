@@ -1,7 +1,7 @@
 import { brand } from "@/content/site";
 import { cn } from "@/lib/cn";
 
-/** Typographic wordmark until the final logo is uploaded. */
+/** The name in type, set beside the logo. */
 export function Wordmark({ className, size = "md" }: { className?: string; size?: "md" | "lg" }) {
   return (
     <span className={cn("inline-flex flex-col items-center leading-none", className)} aria-label={brand.name}>

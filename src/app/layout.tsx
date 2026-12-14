@@ -57,6 +57,7 @@ const jsonLd = {
   slogan: brand.tagline,
   description,
   url: settings.siteUrl,
+  logo: `${settings.siteUrl}/logo-mark.png`,
   areaServed: { "@type": "Country", name: "India" },
   founder: { "@type": "Person", name: brand.founder.name, jobTitle: brand.founder.title },
   knowsAbout: ["Residential interior design", "Space planning", "3D visualisation", "Modular kitchen design", "Wardrobe design"],

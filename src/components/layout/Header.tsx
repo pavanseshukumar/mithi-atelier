@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { Suspense, useEffect, useState } from "react";
 import { brand, nav, primaryCta, settings } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { Logo } from "./Logo";
 import { Wordmark } from "./Wordmark";
 import { NavLinks } from "./NavLinks";
 
@@ -40,7 +41,8 @@ export function Header() {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
         <nav aria-label="Main" className="frame flex h-[76px] items-center justify-between gap-6 md:h-[88px]">
-          <Link href="/" className="relative z-[60] shrink-0" aria-label={`${brand.name}, home`} onClick={() => setOpen(false)}>
+          <Link href="/" className="relative z-[60] flex shrink-0 items-center gap-3 md:gap-3.5" aria-label={`${brand.name}, home`} onClick={() => setOpen(false)}>
+            <Logo eager className="h-12 w-auto md:h-14" />
             <Wordmark />
           </Link>
 
