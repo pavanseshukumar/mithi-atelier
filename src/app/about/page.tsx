@@ -3,6 +3,7 @@ import { about } from "@/content/about";
 import { brand } from "@/content/site";
 import { Reveals } from "@/components/motion/Reveals";
 import { getSitePictures, sitePicture } from "@/lib/server/pictures";
+import { JourneyCollage } from "@/components/about/JourneyCollage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PortraitSlot } from "@/components/ui/PortraitSlot";
 import { ClosingDoorway } from "@/components/home/ClosingDoorway";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [header, { founder: portrait }] = await Promise.all([sitePicture("about-header"), getSitePictures()]);
+  const [header, pictures] = await Promise.all([sitePicture("about-header"), getSitePictures()]);
   return (
     <Reveals>
       <PageHeader title={about.intro.heading} arch={header}>
@@ -31,7 +32,7 @@ export default async function AboutPage() {
       <section id="founder" aria-labelledby="founder-title" className="frame scroll-mt-24 py-24 md:py-40">
         <div className="grid-12 items-start gap-y-14">
           <div className="col-span-12 sm:col-span-7 lg:sticky lg:top-28 lg:col-span-5">
-            <PortraitSlot portrait={portrait} />
+            <PortraitSlot portrait={pictures.founder} />
           </div>
           <div className="col-span-12 lg:col-span-6 lg:col-start-7">
             <h2 id="founder-title" data-r className="text-h2">
@@ -92,13 +93,16 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* The founder's story, set as a letter */}
+      {/* The founder's story, set as a letter beside a collage of its places */}
       <section aria-labelledby="story-title" className="bg-white/55 py-28 md:py-44">
         <div className="frame grid-12 gap-y-12">
           <h2 id="story-title" data-r className="col-span-12 text-h2 lg:col-span-10">
             {about.story.heading}
           </h2>
-          <div className="col-span-12 space-y-6 lg:col-span-6 lg:col-start-6">
+          <div className="col-span-12 max-w-[34rem] lg:col-span-5">
+            <JourneyCollage pictures={pictures} />
+          </div>
+          <div className="col-span-12 space-y-6 lg:sticky lg:top-32 lg:col-span-6 lg:col-start-7 lg:self-start">
             {about.story.paragraphs.map((p, i) => (
               <p
                 key={i}

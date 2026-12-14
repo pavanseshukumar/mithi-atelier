@@ -23,6 +23,14 @@ export const about = {
       "From the beaches of Goa and the lush Western Ghats to Rajasthan's sand dunes, Switzerland's valleys, Norway's fjords and the vibrant cities of Berlin, Paris, Milan, Rome and London, her travels have shaped the way she experiences spaces, materials and cultures.",
       "These experiences enrich her design perspective, bringing global inspiration into homes while keeping them rooted in the individuality of the people who live in them.",
     ],
+    /** The prints of the collage, in the story's order. Each `id` is a place for a picture in picture-slots.ts. */
+    journey: [
+      { id: "journey-visakhapatnam", place: "Visakhapatnam", note: "Home, by the sea", ratio: "4 / 5" },
+      { id: "journey-bengaluru", place: "Bengaluru", note: "Her professional journey", ratio: "1 / 1" },
+      { id: "journey-india", place: "Across India", note: "Goa, the Ghats, Rajasthan", ratio: "3 / 2" },
+      { id: "journey-fjords", place: "Valleys & fjords", note: "Switzerland, Norway", ratio: "1 / 1" },
+      { id: "journey-cities", place: "City to city", note: "Berlin, Paris, Milan, Rome, London", ratio: "3 / 2" },
+    ] as const,
   },
   /** In the founder's own voice, signed. */
   personalNote: {
