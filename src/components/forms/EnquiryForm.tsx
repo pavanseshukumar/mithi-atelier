@@ -9,7 +9,9 @@ import { browserTimeZone, foreignBudget, guessCountry, toInternational, UNDECIDE
 import { missingState, stepSchemas } from "@/lib/enquiry-schema";
 import { leadRef } from "@/content/leads";
 import { validChoices, type StartChoices } from "@/lib/start-link";
+import { settings } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { uploadFile } from "@/lib/upload";
 import { monthName } from "@/lib/month";
 import { AmountInput, Chips, countryOptions, Field, Honeypot, inputClass, PhoneInput, RadioCards } from "./fields";
 import { MonthPicker } from "./MonthPicker";
@@ -114,7 +116,7 @@ const NO_ZONE = "Prefer not to say";
 const NO_BEDROOMS = "Not applicable";
 const timelineOptions = ["No preference", ...o.timelines].map((t) => ({ value: t, label: t }));
 type Errors = Partial<Record<keyof Data | "files" | "consent" | "form", string>>;
-type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string; id?: string };
+type Status = { kind: "idle" | "sending" | "done" | "error"; message?: string; id?: string; /** files that did not arrive */ missed?: string[] };
 
 /** `budgets` is the owner's current list (getBudgetOptions); without it, the approved defaults. */
 export function EnquiryForm({
@@ -132,6 +134,8 @@ export function EnquiryForm({
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
   const [honey, setHoney] = useState("");
+  /** After "Start another project" the choices brought from another page no longer apply. */
+  const [restarted, setRestarted] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const idRef = useRef<string | null>(null);
   /** Made on first send and reused on retries, so the server can drop duplicates. */
@@ -242,6 +246,12 @@ export function EnquiryForm({
     scrollTop();
   };
 
+  const addFiles = (added: FileList | null) => {
+    const next = [...files, ...Array.from(added ?? [])].slice(0, o.files.maxFiles);
+    setFiles(next);
+    setErrors((e) => ({ ...e, files: fileError(next) }));
+  };
+
   const submit = async () => {
     if (!consent) {
       setErrors((e) => ({ ...e, consent: "Please agree so that we can contact you about your enquiry" }));
@@ -255,15 +265,19 @@ export function EnquiryForm({
       }
     }
     setStatus({ kind: "sending" });
-    const body = new FormData();
-    body.set("data", JSON.stringify({ ...toPayload(data), consent: true, submissionId: submissionKey(), website: honey }));
-    files.forEach((f) => body.append("files", f));
+    const body = JSON.stringify({ ...toPayload(data), files: files.map((f) => ({ name: f.name, type: f.type, size: f.size })), consent: true, submissionId: submissionKey(), website: honey });
     try {
-      const res = await fetch("/api/enquiries", { method: "POST", body });
+      const res = await fetch("/api/enquiries", { method: "POST", headers: { "content-type": "application/json" }, body });
       const json = await res.json().catch(() => ({}));
       if (res.ok) {
+        // the enquiry is safe from here on; a file that fails is named on the thank-you screen
         localStorage.removeItem(STORAGE_KEY);
-        setStatus({ kind: "done", id: json.enquiryId });
+        const missed: string[] = [];
+        for (const [i, f] of (json.enquiryId ? files : []).entries()) {
+          setStatus({ kind: "sending", message: `Sending file ${i + 1} of ${files.length}…` });
+          if (!(await uploadFile(json.enquiryId, i, f))) missed.push(f.name);
+        }
+        setStatus({ kind: "done", id: json.enquiryId, missed });
         scrollTop();
       } else {
         setStatus({ kind: "error", message: json.message ?? "Something went wrong. Please try again in a moment." });
@@ -271,6 +285,21 @@ export function EnquiryForm({
     } catch {
       setStatus({ kind: "error", message: "We couldn't reach the studio. Please check your connection and try again." });
     }
+  };
+
+  /** Another home for the same person: their contact details stay, everything about the project starts empty. */
+  const again = () => {
+    // a new id, or the server would take it for a repeat of the last one
+    idRef.current = null;
+    const { name, email, phoneCountry, phone, whatsappCountry, whatsapp, whatsappSame, contactMethod, timeZone, country, currency } = data;
+    setData({ ...empty, name, email, phoneCountry, phone, whatsappCountry, whatsapp, whatsappSame, contactMethod, timeZone, country, currency, sizeUnit: usualUnit(country) });
+    setFiles([]);
+    setConsent(false);
+    setErrors({});
+    setRestarted(true);
+    setStep(0);
+    setStatus({ kind: "idle" });
+    scrollTop();
   };
 
   const requirementLabel = useMemo(() => Object.fromEntries(o.requirements.map((r) => [r.value, r.label])), []);
@@ -296,7 +325,7 @@ export function EnquiryForm({
   );
 
   const arrived = validChoices({ style, room, home });
-  const carried = [arrived.style, arrived.room, arrived.home].filter(Boolean).join(" · ");
+  const carried = restarted ? "" : [arrived.style, arrived.room, arrived.home].filter(Boolean).join(" · ");
 
   if (status.kind === "done") {
     return (
@@ -306,9 +335,29 @@ export function EnquiryForm({
           Thank you, {data.name.split(" ")[0]}.
         </p>
         <p className="mt-6 max-w-[56ch] text-[1.125rem]">{o.thankYou}</p>
-        <Link href="/" className="btn btn-line mt-10">
-          <span>Back to the atelier</span>
-        </Link>
+        {!!status.missed?.length && (
+          <p className="mt-6 max-w-[56ch] border-l-2 border-[#8a3324] bg-white/70 p-4 text-small">
+            Your enquiry has arrived, but {status.missed.length === 1 ? "this file" : "these files"} could not be sent: {status.missed.join(", ")}.
+            {settings.email && (
+              <>
+                {" "}
+                Please email {status.missed.length === 1 ? "it" : "them"} to{" "}
+                <a href={`mailto:${settings.email}?subject=${encodeURIComponent(`Files for ${status.id ? leadRef(status.id) : "my enquiry"}`)}`} className="text-link break-words">
+                  {settings.email}
+                </a>
+                .
+              </>
+            )}
+          </p>
+        )}
+        <div className="mt-10 flex flex-wrap gap-4">
+          <button type="button" onClick={again} className="btn btn-solid">
+            <span>Start another project</span>
+          </button>
+          <Link href="/" className="btn btn-line">
+            <span>Back to the atelier</span>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -551,6 +600,11 @@ export function EnquiryForm({
               </p>
               <label
                 htmlFor="files"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  addFiles(e.dataTransfer.files);
+                }}
                 className="paper-grid mt-8 flex min-h-48 cursor-pointer flex-col items-center justify-center gap-3 border border-dashed border-espresso/40 bg-white/70 p-8 text-center transition-colors hover:border-espresso"
               >
                 <span className="serif text-[1.6rem]">Add files</span>
@@ -562,10 +616,7 @@ export function EnquiryForm({
                   accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                   className="sr-only"
                   onChange={(e) => {
-                    const added = Array.from(e.target.files ?? []);
-                    const next = [...files, ...added].slice(0, o.files.maxFiles);
-                    setFiles(next);
-                    setErrors((er) => ({ ...er, files: fileError(next) }));
+                    addFiles(e.target.files);
                     e.target.value = "";
                   }}
                 />
@@ -678,7 +729,7 @@ export function EnquiryForm({
           </button>
         ) : (
           <button type="button" className="btn btn-solid" onClick={submit} disabled={status.kind === "sending"}>
-            <span>{status.kind === "sending" ? "Sending…" : "Send My Enquiry"}</span>
+            <span>{status.kind === "sending" ? (status.message ?? "Sending…") : "Send My Enquiry"}</span>
           </button>
         )}
       </div>
@@ -691,6 +742,8 @@ function fileError(files: File[]): string | undefined {
   if (files.length > o.files.maxFiles) return `Please attach no more than ${o.files.maxFiles} files.`;
   const bad = files.find((f) => !o.files.accept.includes(f.type));
   if (bad) return `"${bad.name}" isn't a PDF, JPG or PNG.`;
+  const blank = files.find((f) => f.size === 0);
+  if (blank) return `"${blank.name}" is empty.`;
   const big = files.find((f) => f.size > o.files.maxBytes);
   if (big) return `"${big.name}" is larger than ${o.files.maxBytes / 1024 / 1024} MB.`;
   return undefined;

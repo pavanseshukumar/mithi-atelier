@@ -31,6 +31,28 @@ Open `/owner/login` and sign in.
 - After 5 wrong attempts from one connection (or 30 across all connections), sign-in pauses for 15 minutes.
 - To change the password, repeat steps 1 and 2. Changing `OWNER_EMAIL` or `OWNER_PASSWORD_HASH` signs out every existing session.
 
+## Email: alerts and confirmations
+
+Once this is set up, every new enquiry or message sends two emails: an alert to the atelier with a link to the dashboard, and an automatic confirmation to the customer with their reference. Until then the site works as usual and sends nothing.
+
+1. Sign in to the atelier's Gmail account and turn on **2-Step Verification** (Google Account → Security).
+2. Open <https://myaccount.google.com/apppasswords>, create an app password named "Website", and copy the 16 letters. Treat them like a password: put them only into Netlify, never into a chat, an email or the code.
+3. On Netlify, under **Environment variables**, add:
+
+| Name | Value |
+| --- | --- |
+| `MAIL_USER` | the atelier's Gmail address |
+| `MAIL_PASSWORD` | the 16-letter app password (mark it as secret) |
+| `MAIL_NOTIFY_TO` | optional: another address for the alerts. Default: the Gmail address itself |
+
+4. Trigger a new deploy, then open **Settings** in the dashboard and press **Send a test email**.
+
+To stop the website from using the mailbox, delete the app password in the Google account. Changing the Google password also cancels app passwords; then create a new one.
+
+Automatic confirmations are limited to 3 a day per address and 100 a day in total, so the forms cannot be misused to flood anyone. Each enquiry shows whether its emails went out, with a button to try again.
+
+With an own domain later, only the variables change: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, and `MAIL_FROM` if the sender differs from the sign-in.
+
 ## Where the data is kept
 
 - **On Netlify:** in Netlify Blobs, the site's own private store, named `mithi-atelier`. There is nothing to create or configure. It is never served publicly; only the signed-in dashboard reads it.

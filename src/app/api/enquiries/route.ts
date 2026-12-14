@@ -2,28 +2,21 @@ import { enquiryOptions as o } from "@/content/enquiry";
 import { enquirySchema, missingState } from "@/lib/enquiry-schema";
 import { isForeignBudget } from "@/lib/global";
 import { clientKey, rateLimited } from "@/lib/rate-limit";
+import { sendEnquiryMails } from "@/lib/server/enquiry-mail";
 import { getBudgetOptions } from "@/lib/server/options";
-import { createLead, saveLeadFiles, updateLead } from "@/lib/server/leads";
+import { announceFiles, createLead } from "@/lib/server/leads";
 
-/** Start Your Project submissions: validated, then stored as a lead for the owner dashboard. */
+/**
+ * Start Your Project submissions: validated, stored as a lead for the owner dashboard, then emailed.
+ * Attachments are only announced here; their bytes follow through ./files.
+ */
 export async function POST(req: Request) {
   if (rateLimited(clientKey(req))) {
     return Response.json({ message: "Too many attempts. Please wait a few minutes and try again." }, { status: 429 });
   }
 
-  let form: FormData;
-  try {
-    form = await req.formData();
-  } catch {
-    return Response.json({ message: "The form could not be read." }, { status: 400 });
-  }
-
-  let raw: unknown;
-  try {
-    raw = JSON.parse(String(form.get("data") ?? ""));
-  } catch {
-    return Response.json({ message: "The form could not be read." }, { status: 400 });
-  }
+  const raw: unknown = await req.json().catch(() => null);
+  if (!raw) return Response.json({ message: "The form could not be read." }, { status: 400 });
 
   const parsed = enquirySchema.safeParse(raw);
   if (!parsed.success) {
@@ -34,16 +27,6 @@ export async function POST(req: Request) {
   }
   // Honeypot filled: pretend success so the bot moves on, store nothing.
   if (parsed.data.website) return Response.json({ ok: true }, { status: 200 });
-
-  const files = form.getAll("files").filter((f): f is File => f instanceof File);
-  if (files.length > o.files.maxFiles) {
-    return Response.json({ message: `Please attach no more than ${o.files.maxFiles} files.` }, { status: 422 });
-  }
-  for (const f of files) {
-    if (!o.files.accept.includes(f.type) || f.size > o.files.maxBytes) {
-      return Response.json({ message: `"${f.name}" must be a PDF, JPG or PNG under ${o.files.maxBytes / 1024 / 1024} MB.` }, { status: 422 });
-    }
-  }
 
   const e = parsed.data;
   const noState = missingState(e.country, e.state);
@@ -84,11 +67,12 @@ export async function POST(req: Request) {
         timeline: e.timeline ?? "",
         scope: e.scope ?? "",
         notes: e.notes ?? "",
+        files: announceFiles(e.files ?? []),
       },
       e.submissionId,
     );
-    // a retry of a submission that already arrived is answered the same way, and stores nothing new
-    if (created && files.length) await updateLead(id, { files: await saveLeadFiles(id, files) });
+    // a retry of a submission that already arrived is answered the same way, and stores and sends nothing twice
+    await sendEnquiryMails(id);
     return Response.json({ ok: true, enquiryId: id }, { status: created ? 201 : 200 });
   } catch (err) {
     console.error("[enquiries] could not store the enquiry", err);

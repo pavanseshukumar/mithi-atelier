@@ -1,0 +1,113 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import nodemailer from "nodemailer";
+import { brand } from "@/content/site";
+import { store } from "./store";
+
+/**
+ * Outgoing mail, through the atelier's own mailbox. It comes entirely from the environment:
+ *
+ *   MAIL_USER       the mailbox, e.g. the atelier's Gmail address
+ *   MAIL_PASSWORD   for Gmail an app password, never the account's own password
+ *   MAIL_NOTIFY_TO  optional: where enquiry alerts go (default: MAIL_USER)
+ *   MAIL_HOST, MAIL_PORT, MAIL_FROM  optional: another provider, e.g. once there is an own domain
+ *
+ * Without the first two, nothing is sent and the site works as before.
+ */
+function config() {
+  const user = process.env.MAIL_USER?.trim();
+  // Google shows app passwords in four groups; the spaces are not part of them
+  const pass = process.env.MAIL_PASSWORD?.replace(/\s/g, "");
+  if (!user || !pass) return null;
+  return {
+    user,
+    pass,
+    host: process.env.MAIL_HOST?.trim() || "smtp.gmail.com",
+    port: Number(process.env.MAIL_PORT) || 465,
+    from: process.env.MAIL_FROM?.trim() || user,
+    notifyTo: process.env.MAIL_NOTIFY_TO?.trim() || user,
+  };
+}
+
+/** For the settings page: the addresses, never the password. */
+export function mailStatus() {
+  const c = config();
+  return c ? { configured: true as const, from: c.from, notifyTo: c.notifyTo } : { configured: false as const };
+}
+
+/** The address of the live site, for links and the logo in emails. */
+export function publicUrl(): string {
+  // URL is set by Netlify
+  return (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/$/, "");
+}
+
+export type MailResult = { ok: true; messageId: string } | { ok: false; reason: "not-configured" | "sign-in" | "refused" | "network" };
+
+export type Mail = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  replyTo?: { name: string; address: string };
+  /** Says a machine wrote it, so out-of-office replies stay quiet. */
+  auto?: "auto-replied" | "auto-generated";
+};
+
+/** Never throws: a mail problem must not lose an enquiry. The reason is logged without any personal details. */
+export async function sendMail(m: Mail): Promise<MailResult> {
+  const c = config();
+  if (!c) return { ok: false, reason: "not-configured" };
+  const transport = nodemailer.createTransport({
+    host: c.host,
+    port: c.port,
+    secure: c.port === 465,
+    requireTLS: c.port !== 465 && c.host !== "127.0.0.1",
+    auth: { user: c.user, pass: c.pass },
+    // someone is waiting for the form to answer
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
+  });
+  try {
+    const info = await transport.sendMail({
+      from: { name: brand.name, address: c.from },
+      // an object, so a comma in the address can never add a second recipient
+      to: { name: "", address: m.to },
+      replyTo: m.replyTo,
+      subject: m.subject,
+      text: m.text,
+      html: m.html,
+      headers: m.auto ? { "Auto-Submitted": m.auto } : undefined,
+    });
+    return { ok: true, messageId: info.messageId };
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? "unknown";
+    console.error("[mail] not sent:", code);
+    return { ok: false, reason: code === "EAUTH" ? "sign-in" : code === "EENVELOPE" ? "refused" : "network" };
+  } finally {
+    transport.close();
+  }
+}
+
+export const sendAlert = (m: Omit<Mail, "to" | "auto">) => sendMail({ ...m, to: config()?.notifyTo ?? "", auto: "auto-generated" });
+
+/* ---------- limits on automatic replies ----------
+   Anyone can type someone else's address into a form. These keep the site from being used to
+   pester a stranger, and keep a burst of junk from using up the mailbox's daily allowance. */
+
+const PER_ADDRESS = 3;
+const PER_DAY = 100;
+
+async function count(key: string, limit: number): Promise<boolean> {
+  const s = await store();
+  const n = (await s.getJSON<{ n: number }>(key))?.n ?? 0;
+  if (n >= limit) return false;
+  await s.setJSON(key, { n: n + 1 });
+  return true;
+}
+
+export async function mayAutoReply(address: string): Promise<boolean> {
+  const day = new Date().toISOString().slice(0, 10);
+  const who = createHash("sha256").update(address.trim().toLowerCase()).digest("hex").slice(0, 32);
+  return (await count(`mail/auto/${day}/${who}`, PER_ADDRESS)) && (await count(`mail/auto/${day}/all`, PER_DAY));
+}

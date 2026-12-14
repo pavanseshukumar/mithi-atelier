@@ -55,6 +55,11 @@ export const enquirySchema = stepSchemas.about
   .extend(stepSchemas.budget.shape)
   .extend({
     consent: z.literal(true, { error: "Please agree so that we can contact you about your enquiry" }),
+    /** Names and sizes of the attachments, which are sent on their own afterwards. */
+    files: z
+      .array(z.object({ name: z.string().trim().min(1).max(300), type: z.enum(o.files.accept as [string, ...string[]]), size: z.number().int().min(1).max(o.files.maxBytes) }))
+      .max(o.files.maxFiles)
+      .optional(),
     /** Idempotency key generated in the browser, so retries do not create duplicates. */
     submissionId: z.uuid(),
     /** Honeypot: must stay empty. */

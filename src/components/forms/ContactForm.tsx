@@ -46,11 +46,26 @@ export function ContactForm() {
     }
   };
 
+  /** A fresh message from the same person: a new id, or the server would take it for a repeat of the last one. */
+  const again = () => {
+    idRef.current = null;
+    setV((s) => ({ ...s, message: "" }));
+    setConsent(false);
+    setErrors({});
+    setStatus({ kind: "idle" });
+    requestAnimationFrame(() => document.getElementById("c-message")?.focus());
+  };
+
   if (status.kind === "done") {
     return (
-      <div role="status" className="py-6">
-        <p className="serif text-[2rem] leading-tight">Thank you, {v.name.split(" ")[0]}.</p>
-        <p className="mt-4 max-w-[48ch]">Your message has reached the atelier. We will reply by email.</p>
+      <div className="py-6">
+        <div role="status">
+          <p className="serif text-[2rem] leading-tight">Thank you, {v.name.split(" ")[0]}.</p>
+          <p className="mt-4 max-w-[48ch]">Your message has reached the atelier. We will reply by email.</p>
+        </div>
+        <button type="button" onClick={again} className="btn btn-line mt-8">
+          <span>Send another message</span>
+        </button>
       </div>
     );
   }

@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type { AreaUnit } from "@/content/countries";
 import type { EnquirySource, LeadStatus } from "@/content/leads";
+import { partsOf } from "@/lib/upload";
 import { store } from "./store";
 
-export type LeadFile = { index: number; name: string; type: string; size: number };
+/** `parts`: how many pieces it is stored in. Files from before that were kept whole have none. */
+export type LeadFile = { index: number; name: string; type: string; size: number; parts?: number };
+
+type MailOutcome = { ok: boolean; at: string; messageId?: string; /** not sent on purpose: too many to this address today */ held?: boolean };
+/** What was emailed about the enquiry. Missing while email is not set up. */
+export type MailState = { alert?: MailOutcome; confirmation?: MailOutcome };
 
 /**
  * One enquiry, from any source. Choices (budget, services…) are stored as the words the
@@ -50,6 +56,7 @@ export type Lead = {
   notes: string;
 
   files: LeadFile[];
+  mail?: MailState;
 
   /** Private to the owner. */
   ownerNotes: string;
@@ -57,7 +64,7 @@ export type Lead = {
   followUpDate: string;
 };
 
-export type NewLead = Omit<Lead, "id" | "createdAt" | "updatedAt" | "status" | "archived" | "ownerNotes" | "followUpDate" | "files">;
+export type NewLead = Omit<Lead, "id" | "createdAt" | "updatedAt" | "status" | "archived" | "ownerNotes" | "followUpDate" | "mail">;
 
 const key = (id: string) => `enquiries/${id}`;
 const fileKey = (id: string, index: number) => `enquiry-files/${id}/${index}`;
@@ -69,7 +76,7 @@ const ID = /^[0-9a-f-]{36}$/i;
  */
 export async function createLead(input: NewLead, id: string = randomUUID()): Promise<{ created: boolean; id: string }> {
   const now = new Date().toISOString();
-  const lead: Lead = { ...input, id, createdAt: now, updatedAt: now, status: "New Enquiry", archived: false, ownerNotes: "", followUpDate: "", files: [] };
+  const lead: Lead = { ...input, id, createdAt: now, updatedAt: now, status: "New Enquiry", archived: false, ownerNotes: "", followUpDate: "" };
   const created = await (await store()).setJSON(key(id), lead, { onlyIfNew: true });
   return { created, id };
 }
@@ -99,17 +106,34 @@ export async function updateLead(id: string, patch: Partial<Omit<Lead, "id" | "c
   return next;
 }
 
-export async function saveLeadFiles(id: string, files: File[]): Promise<LeadFile[]> {
-  const s = await store();
-  const saved: LeadFile[] = [];
-  for (const [index, f] of files.entries()) {
-    await s.setBinary(fileKey(id, index), await f.arrayBuffer(), { name: f.name, type: f.type, size: f.size });
-    saved.push({ index, name: f.name.slice(0, 200), type: f.type, size: f.size });
-  }
-  return saved;
+const partKey = (id: string, index: number, part: number) => `${fileKey(id, index)}/p${part}`;
+
+/** The files an enquiry announces, before their pieces arrive. */
+export const announceFiles = (files: { name: string; type: string; size: number }[]): LeadFile[] =>
+  files.map((f, index) => ({ index, name: f.name.slice(0, 200), type: f.type, size: f.size, parts: partsOf(f.size) }));
+
+export async function saveLeadFilePart(id: string, index: number, part: number, data: ArrayBuffer) {
+  await (await store()).setBinary(partKey(id, index, part), data, { index, part });
 }
 
-export async function getLeadFile(id: string, index: number) {
-  if (!ID.test(id) || !Number.isInteger(index) || index < 0 || index > 50) return null;
-  return (await store()).getBinary(fileKey(id, index));
+/** Which of a lead's files arrived whole. Reads only the list of keys. */
+export async function arrivedFiles(lead: Lead): Promise<Set<number>> {
+  if (!lead.files.some((f) => f.parts)) return new Set(lead.files.map((f) => f.index));
+  const keys = new Set(await (await store()).list(`enquiry-files/${lead.id}/`));
+  return new Set(lead.files.filter((f) => !f.parts || Array.from({ length: f.parts }, (_, p) => partKey(lead.id, f.index, p)).every((k) => keys.has(k))).map((f) => f.index));
+}
+
+/** A file's bytes, read piece by piece so a large one is never held whole. Null if any of it is missing. */
+export async function openLeadFile(lead: Lead, file: LeadFile): Promise<ReadableStream<Uint8Array> | null> {
+  const s = await store();
+  if (!(await arrivedFiles(lead)).has(file.index)) return null;
+  const keys = file.parts ? Array.from({ length: file.parts }, (_, p) => partKey(lead.id, file.index, p)) : [fileKey(lead.id, file.index)];
+  let next = 0;
+  return new ReadableStream({
+    async pull(c) {
+      const piece = next < keys.length ? await s.getBinary(keys[next++]) : null;
+      if (piece) c.enqueue(new Uint8Array(piece.data));
+      if (!piece || next === keys.length) c.close();
+    },
+  });
 }

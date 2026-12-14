@@ -1,5 +1,6 @@
 import { contactSchema } from "@/lib/enquiry-schema";
 import { clientKey, rateLimited } from "@/lib/rate-limit";
+import { sendEnquiryMails } from "@/lib/server/enquiry-mail";
 import { createLead } from "@/lib/server/leads";
 
 /** Short contact form. Each note becomes a lead in the owner dashboard. */
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
 
   const c = parsed.data;
   try {
-    await createLead(
+    const { id } = await createLead(
       {
         source: "Contact form",
         name: c.name,
@@ -41,9 +42,11 @@ export async function POST(req: Request) {
         startDate: "",
         timeline: "",
         scope: "",
+        files: [],
       },
       c.submissionId,
     );
+    await sendEnquiryMails(id);
     return Response.json({ ok: true });
   } catch (err) {
     console.error("[contact] could not store the message", err);

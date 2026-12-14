@@ -4,8 +4,7 @@
  * has approved it: that removes the draft notices and lets search engines list the page.
  *
  * Not included, because this site does not do these things yet. Add a section when one goes live:
- *  - the Mithi Design Assistant (which AI provider receives the messages, and that they are kept with the enquiry);
- *  - email notifications and acknowledgements (which email service delivers them, and what they contain).
+ *  - the Mithi Design Assistant (which AI provider receives the messages, and that they are kept with the enquiry).
  */
 export const privacy = {
   reviewed: false,
@@ -43,7 +42,7 @@ export const privacy = {
     {
       heading: "Service providers",
       body: [
-        "The website, enquiry records and uploaded documents are hosted on Netlify, which processes data on our behalf only as needed to deliver these services. Customers do not need an account to use this website.",
+        "The website, enquiry records and uploaded documents are hosted on Netlify, which processes data on our behalf only as needed to deliver these services. When you send an enquiry or message, its details are emailed to the atelier and a short confirmation is emailed to you; these emails are handled by Google (Gmail). Uploaded documents are not attached to them. Customers do not need an account to use this website.",
       ],
     },
     {

@@ -6,12 +6,13 @@ import { areaUnits, countries } from "@/content/countries";
 import { enquiryOptions as o, indianStates } from "@/content/enquiry";
 import { leadRef, leadStatuses } from "@/content/leads";
 import { requireOwner } from "@/lib/server/auth";
-import { getLead } from "@/lib/server/leads";
+import { arrivedFiles, getLead, type Lead } from "@/lib/server/leads";
+import { mailStatus } from "@/lib/server/mail";
 import { getBudgetOptions } from "@/lib/server/options";
 import { phoneDigits, showPhone } from "@/lib/global";
 import { monthName } from "@/lib/month";
 import { formatIST, leadCountry } from "@/lib/server/lead-filters";
-import { setArchivedAction, updateDetailsAction, updateFollowUpAction } from "../../actions";
+import { retryMailAction, setArchivedAction, updateDetailsAction, updateFollowUpAction } from "../../actions";
 import { Notice, OwnerFrame, StatusPill } from "../../OwnerFrame";
 
 export const metadata: Metadata = { title: "Enquiry" };
@@ -20,6 +21,8 @@ const savedNote: Record<string, string> = {
   "follow-up": "Status, follow-up date and notes saved.",
   details: "Enquiry details saved.",
   restored: "The enquiry is back in the active list.",
+  mail: "The emails for this enquiry have been sent.",
+  "mail-failed": "Not everything could be sent. Settings has a test that shows what is wrong.",
 };
 
 /** The stored value stays selectable even when it is no longer one of the current options. */
@@ -30,6 +33,8 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const [lead, budgets] = await Promise.all([getLead(id), getBudgetOptions()]);
   if (!lead) notFound();
+  const arrived = await arrivedFiles(lead);
+  const mailOn = mailStatus().configured;
   const saved = typeof sp.saved === "string" ? savedNote[sp.saved] : undefined;
   const serviceOptions = Array.from(new Set([...o.requirements.map((r) => r.label), ...lead.services]));
 
@@ -40,7 +45,7 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
       </Link>
       {saved && (
         <div className="mt-6">
-          <Notice>{saved}</Notice>
+          <Notice tone={sp.saved === "mail-failed" ? "warn" : "ok"}>{saved}</Notice>
         </div>
       )}
       {lead.archived && (
@@ -116,13 +121,25 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
                 <ul className="grid gap-1">
                   {lead.files.map((f) => (
                     <li key={f.index}>
-                      <a className="underline underline-offset-4" href={`/owner/enquiries/${lead.id}/files/${f.index}`} target="_blank" rel="noreferrer">
-                        {f.name}
-                      </a>{" "}
-                      <span className="text-taupe">({Math.max(1, Math.round(f.size / 1024))} KB)</span>
+                      {arrived.has(f.index) ? (
+                        <a className="break-words underline underline-offset-4" href={`/owner/enquiries/${lead.id}/files/${f.index}`} target="_blank" rel="noreferrer">
+                          {f.name}
+                        </a>
+                      ) : (
+                        <span className="break-words">{f.name}</span>
+                      )}{" "}
+                      <span className="text-taupe">{arrived.has(f.index) ? `(${fileSize(f.size)})` : "(did not arrive completely; please ask for it)"}</span>
                     </li>
                   ))}
                 </ul>
+              )}
+            </Row>
+            <Row label="Emails">
+              <MailNote mail={lead.mail} on={mailOn} />
+              {mailOn && (!lead.mail?.alert?.ok || lead.mail.confirmation?.ok === false) && (
+                <form action={retryMailAction.bind(null, lead.id)} className="mt-1">
+                  <button className="underline underline-offset-4">{lead.mail ? "Try again" : "Send them now"}</button>
+                </form>
               )}
             </Row>
             <Row label="Last updated">{formatIST(lead.updatedAt)}</Row>
@@ -234,6 +251,19 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
 /** "3:40 pm" where the customer is. */
 function clockIn(timeZone: string) {
   return new Intl.DateTimeFormat("en-IN", { timeZone, hour: "numeric", minute: "2-digit", hour12: true, weekday: "short" }).format(new Date());
+}
+
+const fileSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+
+function MailNote({ mail, on }: { mail: Lead["mail"]; on: boolean }) {
+  if (!mail) return on ? "None sent for this enquiry" : "Not set up";
+  const c = mail.confirmation;
+  return (
+    <>
+      <span className="block">{mail.alert?.ok ? "Alert to you: sent" : "Alert to you: not sent"}</span>
+      {c && <span className="block">Confirmation to customer: {c.ok ? "sent" : c.held ? "held back, several already went to this address today" : "not sent"}</span>}
+    </>
+  );
 }
 
 function Label({ text, hint, children }: { text: string; hint?: string; children: ReactNode }) {

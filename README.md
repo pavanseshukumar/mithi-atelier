@@ -20,6 +20,7 @@ Environment:
 
 - `NEXT_PUBLIC_SITE_URL`: the public address, used for canonical URLs, the sitemap and robots.txt.
 - `OWNER_EMAIL`, `OWNER_PASSWORD_HASH`: the owner dashboard account (see [OWNER-SETUP.md](OWNER-SETUP.md)).
+- `MAIL_USER`, `MAIL_PASSWORD`, optional `MAIL_NOTIFY_TO`, `MAIL_FROM`, `MAIL_HOST`, `MAIL_PORT`: enquiry emails (same file). Without them no email is sent.
 - `STORAGE_DRIVER`: optional, `netlify` or `file`, to override where leads are stored.
 
 ## Design: "Light through the Jaali"
@@ -74,5 +75,5 @@ Motion attributes: `data-r` (rise in), `data-r-img` (picture opens), `data-draw`
 
 - **Phase 1:** the public website.
 - **Phase 1.1 (this):** approved About copy, the founder's quote, shared budget ranges, enquiry storage, owner login and dashboard (leads, follow-ups, CSV export, budget settings).
-- **Phase 2:** content editing from the dashboard.
-- **Phase 3:** Mithi Design Assistant (AI), email notifications, SEO polish.
+- **Phase 2:** enquiry emails (done), replies from the dashboard, projects edited from the dashboard.
+- **Phase 3:** Mithi Design Assistant (AI), SEO polish.

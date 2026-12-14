@@ -9,6 +9,7 @@ import { defaultBudgets } from "@/content/enquiry";
 import { leadStatuses } from "@/content/leads";
 import { requireOwner, signIn, signOut } from "@/lib/server/auth";
 import { getLead, updateLead } from "@/lib/server/leads";
+import { sendEnquiryMails, sendTestMail } from "@/lib/server/enquiry-mail";
 import { saveBudgetOptions } from "@/lib/server/options";
 
 const text = (max: number) => z.string().trim().max(max).catch("");
@@ -94,7 +95,31 @@ export async function setArchivedAction(id: string, archived: boolean) {
   redirect(archived ? "/owner/enquiries?archivedOne=1" : `/owner/enquiries/${id}?saved=restored`);
 }
 
+/** Tries again the emails of an enquiry that did not go out. Those that did are never repeated. */
+export async function retryMailAction(id: string) {
+  await requireOwner();
+  if (!ID.safeParse(id).success) redirect("/owner/enquiries");
+  const m = await sendEnquiryMails(id);
+  redirect(`/owner/enquiries/${id}?saved=${m?.alert?.ok && m.confirmation?.ok !== false ? "mail" : "mail-failed"}`);
+}
+
 /* ---------------- settings ---------------- */
+
+export type MailTestState = { message?: string; ok?: boolean };
+
+export async function testMailAction(): Promise<MailTestState> {
+  await requireOwner();
+  const r = await sendTestMail();
+  if (r.ok) return { ok: true, message: "Sent. It should arrive within a minute; if not, look in the spam folder." };
+  return {
+    message: {
+      "not-configured": "Email is not set up yet.",
+      "sign-in": "The mail provider refused the sign-in. Please check MAIL_USER and MAIL_PASSWORD. Gmail needs an app password, not the normal one.",
+      refused: "The mail provider refused the address. Please check MAIL_NOTIFY_TO and MAIL_FROM.",
+      network: "The mail provider could not be reached. Please try again in a few minutes.",
+    }[r.reason],
+  };
+}
 
 export type BudgetState = { message?: string; ok?: boolean };
 
