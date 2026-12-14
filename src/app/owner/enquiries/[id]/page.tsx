@@ -6,7 +6,8 @@ import { areaUnits, countries } from "@/content/countries";
 import { enquiryOptions as o, indianStates } from "@/content/enquiry";
 import { leadRef, leadStatuses } from "@/content/leads";
 import { requireOwner } from "@/lib/server/auth";
-import { arrivedFiles, getLead, type Lead } from "@/lib/server/leads";
+import { getMailState } from "@/lib/server/enquiry-mail";
+import { arrivedFiles, getLead, type MailOutcome, type MailState } from "@/lib/server/leads";
 import { mailStatus } from "@/lib/server/mail";
 import { getBudgetOptions } from "@/lib/server/options";
 import { phoneDigits, showPhone } from "@/lib/global";
@@ -33,7 +34,7 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const [lead, budgets] = await Promise.all([getLead(id), getBudgetOptions()]);
   if (!lead) notFound();
-  const arrived = await arrivedFiles(lead);
+  const [arrived, mail] = await Promise.all([arrivedFiles(lead), getMailState(lead)]);
   const mailOn = mailStatus().configured;
   const saved = typeof sp.saved === "string" ? savedNote[sp.saved] : undefined;
   const serviceOptions = Array.from(new Set([...o.requirements.map((r) => r.label), ...lead.services]));
@@ -135,10 +136,10 @@ export default async function EnquiryPage({ params, searchParams }: PageProps<"/
               )}
             </Row>
             <Row label="Emails">
-              <MailNote mail={lead.mail} on={mailOn} />
-              {mailOn && (!lead.mail?.alert?.ok || lead.mail.confirmation?.ok === false) && (
+              <MailNote mail={mail} on={mailOn} />
+              {mailOn && (!mail.alert?.ok || (lead.email && !mail.confirmation?.ok)) && (
                 <form action={retryMailAction.bind(null, lead.id)} className="mt-1">
-                  <button className="underline underline-offset-4">{lead.mail ? "Try again" : "Send them now"}</button>
+                  <button className="underline underline-offset-4">{mail.alert || mail.confirmation ? "Try again" : "Send them now"}</button>
                 </form>
               )}
             </Row>
@@ -255,13 +256,22 @@ function clockIn(timeZone: string) {
 
 const fileSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-function MailNote({ mail, on }: { mail: Lead["mail"]; on: boolean }) {
-  if (!mail) return on ? "None sent for this enquiry" : "Not set up";
-  const c = mail.confirmation;
+const mailProblem: Record<NonNullable<MailOutcome["reason"]>, string> = {
+  "not-configured": "not sent, email is not set up",
+  "sign-in": "not sent, Gmail refused the sign-in",
+  refused: "not sent, the address was refused",
+  network: "not sent, the mail provider did not answer in time",
+  held: "held back, several already went to this address today",
+  interrupted: "still sending, or stopped before it was finished",
+};
+
+function MailNote({ mail, on }: { mail: MailState; on: boolean }) {
+  if (!mail.alert && !mail.confirmation) return on ? "None sent for this enquiry" : "Not set up";
+  const say = (m?: MailOutcome) => (!m ? "not sent" : m.ok ? "sent" : m.reason ? mailProblem[m.reason] : "not sent");
   return (
     <>
-      <span className="block">{mail.alert?.ok ? "Alert to you: sent" : "Alert to you: not sent"}</span>
-      {c && <span className="block">Confirmation to customer: {c.ok ? "sent" : c.held ? "held back, several already went to this address today" : "not sent"}</span>}
+      <span className="block">Alert to you: {say(mail.alert)}</span>
+      <span className="block">Confirmation to customer: {say(mail.confirmation)}</span>
     </>
   );
 }

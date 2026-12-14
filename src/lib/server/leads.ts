@@ -2,12 +2,19 @@ import { randomUUID } from "node:crypto";
 import type { AreaUnit } from "@/content/countries";
 import type { EnquirySource, LeadStatus } from "@/content/leads";
 import { partsOf } from "@/lib/upload";
+import type { MailFailure } from "./mail";
 import { store } from "./store";
 
 /** `parts`: how many pieces it is stored in. Files from before that were kept whole have none. */
 export type LeadFile = { index: number; name: string; type: string; size: number; parts?: number };
 
-type MailOutcome = { ok: boolean; at: string; messageId?: string; /** not sent on purpose: too many to this address today */ held?: boolean };
+export type MailOutcome = {
+  ok: boolean;
+  at: string;
+  messageId?: string;
+  /** Why not. "held": on purpose, too many to this address today. "interrupted": the server was stopped while sending. */
+  reason?: MailFailure | "held" | "interrupted";
+};
 /** What was emailed about the enquiry. Missing while email is not set up. */
 export type MailState = { alert?: MailOutcome; confirmation?: MailOutcome };
 
@@ -56,6 +63,7 @@ export type Lead = {
   notes: string;
 
   files: LeadFile[];
+  /** Only on the first enquiries after email was added; now kept separately, see getMailState(). */
   mail?: MailState;
 
   /** Private to the owner. */

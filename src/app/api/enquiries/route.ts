@@ -2,13 +2,12 @@ import { enquiryOptions as o } from "@/content/enquiry";
 import { enquirySchema, missingState } from "@/lib/enquiry-schema";
 import { isForeignBudget } from "@/lib/global";
 import { clientKey, rateLimited } from "@/lib/rate-limit";
-import { sendEnquiryMails } from "@/lib/server/enquiry-mail";
 import { getBudgetOptions } from "@/lib/server/options";
 import { announceFiles, createLead } from "@/lib/server/leads";
 
 /**
- * Start Your Project submissions: validated, stored as a lead for the owner dashboard, then emailed.
- * Attachments are only announced here; their bytes follow through ./files.
+ * Start Your Project submissions: validated, then stored as a lead for the owner dashboard.
+ * Attachments are only announced here; their bytes follow through ./files. The emails are asked for through ./notify.
  */
 export async function POST(req: Request) {
   if (rateLimited(clientKey(req))) {
@@ -71,8 +70,7 @@ export async function POST(req: Request) {
       },
       e.submissionId,
     );
-    // a retry of a submission that already arrived is answered the same way, and stores and sends nothing twice
-    await sendEnquiryMails(id);
+    // a retry of a submission that already arrived is answered the same way, and stores nothing twice
     return Response.json({ ok: true, enquiryId: id }, { status: created ? 201 : 200 });
   } catch (err) {
     console.error("[enquiries] could not store the enquiry", err);

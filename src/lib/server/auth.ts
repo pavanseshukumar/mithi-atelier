@@ -99,12 +99,19 @@ export async function signOut() {
   jar.delete(COOKIE);
 }
 
+/**
+ * OWNER_SKIP_LOGIN=1 in .env.local opens the dashboard without signing in, to look at the pages while
+ * working on them. It only ever works under `npm run dev`: a built site ignores it, whatever its settings.
+ */
+const loginSkipped = () => process.env.NODE_ENV === "development" && process.env.OWNER_SKIP_LOGIN === "1";
+
 type Session = { createdAt: number; expiresAt: number; stamp: string };
 
 /** The signed-in owner, or null. Checks the server-side session on every call. */
 export async function currentOwner(): Promise<{ email: string } | null> {
   const config = ownerConfig();
   const token = (await cookies()).get(COOKIE)?.value;
+  if (loginSkipped()) return { email: "no login (this computer only)" };
   if (!config || !token || token.length > 100) return null;
   const k = `auth/sessions/${sha256(token)}`;
   const s = await (await store()).getJSON<Session>(k);

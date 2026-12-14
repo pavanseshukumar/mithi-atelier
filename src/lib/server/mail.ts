@@ -41,7 +41,11 @@ export function publicUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
-export type MailResult = { ok: true; messageId: string } | { ok: false; reason: "not-configured" | "sign-in" | "refused" | "network" };
+export type MailFailure = "not-configured" | "sign-in" | "refused" | "network";
+export type MailResult = { ok: true; messageId: string } | { ok: false; reason: MailFailure };
+
+/** Give up before the host stops the function, so that the reason can still be noted. Usually it takes 2 to 3 seconds. */
+const GIVE_UP_MS = 8500;
 
 export type Mail = {
   to: string;
@@ -63,13 +67,14 @@ export async function sendMail(m: Mail): Promise<MailResult> {
     secure: c.port === 465,
     requireTLS: c.port !== 465 && c.host !== "127.0.0.1",
     auth: { user: c.user, pass: c.pass },
-    // someone is waiting for the form to answer
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 12000,
+    connectionTimeout: 6000,
+    greetingTimeout: 6000,
+    socketTimeout: 8000,
   });
+  const started = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const info = await transport.sendMail({
+    const sending = transport.sendMail({
       from: { name: brand.name, address: c.from },
       // an object, so a comma in the address can never add a second recipient
       to: { name: "", address: m.to },
@@ -79,12 +84,17 @@ export async function sendMail(m: Mail): Promise<MailResult> {
       html: m.html,
       headers: m.auto ? { "Auto-Submitted": m.auto } : undefined,
     });
+    const giveUp = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(new Error("Too slow"), { code: "GAVE_UP" })), GIVE_UP_MS);
+    });
+    const info = await Promise.race([sending, giveUp]);
     return { ok: true, messageId: info.messageId };
   } catch (e) {
     const code = (e as { code?: string }).code ?? "unknown";
-    console.error("[mail] not sent:", code);
+    console.error(`[mail] not sent: ${code} after ${Date.now() - started} ms`);
     return { ok: false, reason: code === "EAUTH" ? "sign-in" : code === "EENVELOPE" ? "refused" : "network" };
   } finally {
+    clearTimeout(timer);
     transport.close();
   }
 }

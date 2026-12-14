@@ -5,8 +5,9 @@ import { brand } from "@/content/site";
 import { showPhone } from "@/lib/global";
 import { monthName } from "@/lib/month";
 import { leadCountry } from "./lead-filters";
-import { getLead, updateLead, type Lead, type MailState } from "./leads";
+import { getLead, type Lead, type MailOutcome, type MailState } from "./leads";
 import { mailStatus, mayAutoReply, publicUrl, sendAlert, sendMail } from "./mail";
+import { store } from "./store";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -94,33 +95,51 @@ function alert(l: Lead) {
   };
 }
 
+export type MailKind = "alert" | "confirmation";
+const mailKey = (id: string, kind: MailKind) => `enquiry-mail/${id}/${kind}`;
+
+/** What was emailed about a lead. Kept beside the lead, not in it, so that it never overwrites an edit by the owner. */
+export async function getMailState(lead: Lead): Promise<MailState> {
+  const s = await store();
+  const [alert, confirmation] = await Promise.all([
+    s.getJSON<MailOutcome>(mailKey(lead.id, "alert")),
+    s.getJSON<MailOutcome>(mailKey(lead.id, "confirmation")),
+  ]);
+  return { alert: alert ?? lead.mail?.alert, confirmation: confirmation ?? lead.mail?.confirmation };
+}
+
+async function deliver(l: Lead, kind: MailKind): Promise<MailOutcome> {
+  const at = new Date().toISOString();
+  if (kind === "confirmation" && !(await mayAutoReply(l.email))) return { ok: false, at, reason: "held" };
+  const r = kind === "alert" ? await sendAlert(alert(l)) : await sendMail({ to: l.email, ...confirmation(l), auto: "auto-replied" });
+  return r.ok ? { ok: true, at, messageId: r.messageId } : { ok: false, at, reason: r.reason };
+}
+
 /**
- * Tells the owner about a lead and confirms it to the customer, skipping whatever already went out, so it
- * is safe to call again. The outcome is kept on the lead, where the dashboard shows it. Never throws.
+ * Sends one email about a lead and notes the outcome. It is first noted as interrupted, so if the
+ * server is stopped midway the dashboard says so. Unless `again`, a second request does nothing. Never throws.
  */
-export async function sendEnquiryMails(id: string): Promise<MailState | null> {
+export async function sendEnquiryMail(l: Lead, kind: MailKind, again = false): Promise<void> {
   try {
-    if (!mailStatus().configured) return null;
-    const l = await getLead(id);
-    if (!l) return null;
-    const now = new Date().toISOString();
-    const [toOwner, toCustomer] = await Promise.all([
-      l.mail?.alert?.ok ? l.mail.alert : sendAlert(alert(l)).then((r) => ({ ok: r.ok, at: now })),
-      l.mail?.confirmation?.ok || !l.email
-        ? l.mail?.confirmation
-        : mayAutoReply(l.email).then(async (may) => {
-            if (!may) return { ok: false, at: now, held: true };
-            const r = await sendMail({ to: l.email, ...confirmation(l), auto: "auto-replied" });
-            return r.ok ? { ok: true, at: now, messageId: r.messageId } : { ok: false, at: now };
-          }),
-    ]);
-    const mail: MailState = { alert: toOwner, confirmation: toCustomer };
-    await updateLead(id, { mail });
-    return mail;
+    if (!mailStatus().configured || (kind === "confirmation" && !l.email)) return;
+    const s = await store();
+    const key = mailKey(l.id, kind);
+    const started: MailOutcome = { ok: false, at: new Date().toISOString(), reason: "interrupted" };
+    if (!(await s.setJSON(key, started, { onlyIfNew: !again }))) return;
+    await s.setJSON(key, await deliver(l, kind));
   } catch (e) {
-    console.error("[mail] enquiry mails failed", e);
-    return null;
+    console.error(`[mail] ${kind} failed`, e);
   }
+}
+
+/** For the owner: tries again whatever did not go out, and never repeats what did. True if all is sent now. */
+export async function retryEnquiryMails(id: string): Promise<boolean> {
+  const l = await getLead(id);
+  if (!l) return false;
+  const before = await getMailState(l);
+  await Promise.all((["alert", "confirmation"] as const).filter((k) => !before[k]?.ok).map((k) => sendEnquiryMail(l, k, true)));
+  const now = await getMailState(l);
+  return Boolean(now.alert?.ok && (now.confirmation?.ok || !l.email));
 }
 
 /** From the settings page, to see that everything is in order. */

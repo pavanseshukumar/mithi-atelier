@@ -11,6 +11,7 @@ import { leadRef } from "@/content/leads";
 import { validChoices, type StartChoices } from "@/lib/start-link";
 import { settings } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { requestMails } from "@/lib/notify";
 import { uploadFile } from "@/lib/upload";
 import { monthName } from "@/lib/month";
 import { AmountInput, Chips, countryOptions, Field, Honeypot, inputClass, PhoneInput, RadioCards } from "./fields";
@@ -138,6 +139,8 @@ export function EnquiryForm({
   const [restarted, setRestarted] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const idRef = useRef<string | null>(null);
+  /** Set at once, where the disabled button waits for the next render: a fast double click sends once. */
+  const busy = useRef(false);
   /** Made on first send and reused on retries, so the server can drop duplicates. */
   const submissionKey = () => (idRef.current ??= crypto.randomUUID());
   const topRef = useRef<HTMLDivElement>(null);
@@ -241,6 +244,7 @@ export function EnquiryForm({
   };
 
   const go = (to: number) => {
+    if (busy.current) return; // the answers are on their way
     if (to > step && !validate(step)) return;
     setStep(to);
     scrollTop();
@@ -253,6 +257,7 @@ export function EnquiryForm({
   };
 
   const submit = async () => {
+    if (busy.current) return;
     if (!consent) {
       setErrors((e) => ({ ...e, consent: "Please agree so that we can contact you about your enquiry" }));
       return;
@@ -264,6 +269,7 @@ export function EnquiryForm({
         return;
       }
     }
+    busy.current = true;
     setStatus({ kind: "sending" });
     const body = JSON.stringify({ ...toPayload(data), files: files.map((f) => ({ name: f.name, type: f.type, size: f.size })), consent: true, submissionId: submissionKey(), website: honey });
     try {
@@ -272,6 +278,7 @@ export function EnquiryForm({
       if (res.ok) {
         // the enquiry is safe from here on; a file that fails is named on the thank-you screen
         localStorage.removeItem(STORAGE_KEY);
+        requestMails(json.enquiryId);
         const missed: string[] = [];
         for (const [i, f] of (json.enquiryId ? files : []).entries()) {
           setStatus({ kind: "sending", message: `Sending file ${i + 1} of ${files.length}…` });
@@ -284,6 +291,8 @@ export function EnquiryForm({
       }
     } catch {
       setStatus({ kind: "error", message: "We couldn't reach the studio. Please check your connection and try again." });
+    } finally {
+      busy.current = false;
     }
   };
 
@@ -714,7 +723,7 @@ export function EnquiryForm({
 
       <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
         {step > 0 ? (
-          <button type="button" className="btn btn-line" onClick={() => go(step - 1)}>
+          <button type="button" className="btn btn-line" onClick={() => go(step - 1)} disabled={status.kind === "sending"}>
             <span>Back</span>
           </button>
         ) : (
@@ -728,7 +737,7 @@ export function EnquiryForm({
             </svg>
           </button>
         ) : (
-          <button type="button" className="btn btn-solid" onClick={submit} disabled={status.kind === "sending"}>
+          <button type="button" className="btn btn-solid" onClick={submit} disabled={status.kind === "sending"} aria-busy={status.kind === "sending"}>
             <span>{status.kind === "sending" ? (status.message ?? "Sending…") : "Send My Enquiry"}</span>
           </button>
         )}

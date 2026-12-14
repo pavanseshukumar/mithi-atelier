@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { contactSchema } from "@/lib/enquiry-schema";
 import { cn } from "@/lib/cn";
+import { requestMails } from "@/lib/notify";
 import { Field, Honeypot, inputClass } from "./fields";
 
 type Errors = Partial<Record<"name" | "email" | "message" | "consent", string>>;
@@ -15,6 +16,8 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<{ kind: "idle" | "sending" | "done" | "error"; message?: string }>({ kind: "idle" });
   const idRef = useRef<string | null>(null);
+  /** Set at once, where the disabled button waits for the next render: a fast double click sends once. */
+  const busy = useRef(false);
   /** Made on first send and reused on retries, so the server can drop duplicates. */
   const submissionKey = () => (idRef.current ??= crypto.randomUUID());
 
@@ -25,6 +28,7 @@ export function ContactForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy.current) return;
     const payload = { ...v, consent, submissionId: submissionKey(), website: honey };
     const r = contactSchema.safeParse(payload);
     if (!r.success) {
@@ -36,13 +40,17 @@ export function ContactForm() {
       setErrors(next);
       return;
     }
+    busy.current = true;
     setStatus({ kind: "sending" });
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json().catch(() => ({}));
+      if (res.ok) requestMails(json.enquiryId);
       setStatus(res.ok ? { kind: "done" } : { kind: "error", message: json.message ?? "Something went wrong. Please try again." });
     } catch {
       setStatus({ kind: "error", message: "We couldn't reach the studio. Please check your connection and try again." });
+    } finally {
+      busy.current = false;
     }
   };
 
@@ -114,7 +122,7 @@ export function ContactForm() {
         </p>
       )}
       <div>
-        <button type="submit" className="btn btn-solid" disabled={status.kind === "sending"}>
+        <button type="submit" className="btn btn-solid" disabled={status.kind === "sending"} aria-busy={status.kind === "sending"}>
           <span>{status.kind === "sending" ? "Sending…" : "Send Message"}</span>
         </button>
       </div>

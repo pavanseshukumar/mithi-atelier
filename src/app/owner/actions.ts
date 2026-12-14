@@ -9,7 +9,7 @@ import { defaultBudgets } from "@/content/enquiry";
 import { leadStatuses } from "@/content/leads";
 import { requireOwner, signIn, signOut } from "@/lib/server/auth";
 import { getLead, updateLead } from "@/lib/server/leads";
-import { sendEnquiryMails, sendTestMail } from "@/lib/server/enquiry-mail";
+import { retryEnquiryMails, sendTestMail } from "@/lib/server/enquiry-mail";
 import { saveBudgetOptions } from "@/lib/server/options";
 
 const text = (max: number) => z.string().trim().max(max).catch("");
@@ -99,8 +99,8 @@ export async function setArchivedAction(id: string, archived: boolean) {
 export async function retryMailAction(id: string) {
   await requireOwner();
   if (!ID.safeParse(id).success) redirect("/owner/enquiries");
-  const m = await sendEnquiryMails(id);
-  redirect(`/owner/enquiries/${id}?saved=${m?.alert?.ok && m.confirmation?.ok !== false ? "mail" : "mail-failed"}`);
+  const sent = await retryEnquiryMails(id);
+  redirect(`/owner/enquiries/${id}?saved=${sent ? "mail" : "mail-failed"}`);
 }
 
 /* ---------------- settings ---------------- */
