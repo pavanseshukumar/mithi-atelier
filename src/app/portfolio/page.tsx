@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { visibleProjects } from "@/content/projects";
+import { getProjects } from "@/lib/server/projects";
 import { Reveals } from "@/components/motion/Reveals";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { KitchenElevation } from "@/components/drawings/KitchenElevation";
-import { CtaDoorway } from "@/components/home/CtaDoorway";
+import { ClosingDoorway } from "@/components/home/ClosingDoorway";
 import { PortfolioChapters } from "@/components/portfolio/PortfolioChapters";
 
 export const metadata: Metadata = {
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/portfolio" },
 };
 
-export default function PortfolioPage() {
-  const list = visibleProjects();
+export default async function PortfolioPage() {
+  const list = await getProjects();
   return (
     <Reveals>
       <PageHeader
@@ -47,7 +47,7 @@ export default function PortfolioPage() {
       ) : (
         <PortfolioChapters list={list} />
       )}
-      <CtaDoorway />
+      <ClosingDoorway />
     </Reveals>
   );
 }

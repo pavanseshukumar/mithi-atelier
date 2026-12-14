@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { home } from "@/content/home";
+import type { Picture } from "@/content/site";
 import { scrollToY } from "@/components/motion/SmoothScroll";
 import { Button } from "@/components/ui/Button";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -23,9 +24,9 @@ function door(el: HTMLElement) {
  * through the arch until the room fills the screen, and the invitation is waiting inside.
  * With reduced motion it opens on the room itself.
  *
- * The same on every page. `href` lets a page send its visitors to the form with a service preselected.
+ * The same on every page: pages use ClosingDoorway, which brings the picture. `href` lets a page send its visitors to the form with a service preselected.
  */
-export function CtaDoorway({ href = home.cta.button.href }: { href?: string }) {
+export function CtaDoorway({ href = home.cta.button.href, picture }: { href?: string; picture: Picture }) {
   const root = useRef<HTMLElement>(null);
   const { cta } = home;
   const cut = cta.heading.lastIndexOf(" ");
@@ -114,7 +115,7 @@ export function CtaDoorway({ href = home.cta.button.href }: { href?: string }) {
         {/* the room beyond */}
         <div className="dw-room absolute inset-0">
           <div className="dw-photo photo-grade absolute inset-0">
-            <Image src={cta.picture.src} alt={cta.picture.alt} fill sizes="100vw" className="object-cover" />
+            <Image src={picture.src} alt={picture.alt} fill sizes="100vw" className="object-cover" style={{ objectPosition: picture.focus }} />
           </div>
           <div className="dw-shade absolute inset-0 bg-gradient-to-t from-espresso-deep/95 via-espresso-deep/60 to-espresso-deep/25" aria-hidden />
         </div>

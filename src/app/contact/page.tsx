@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { brand, settings } from "@/content/site";
 import { Reveals } from "@/components/motion/Reveals";
-import { images } from "@/content/images";
+import { sitePicture } from "@/lib/server/pictures";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Button } from "@/components/ui/Button";
@@ -28,7 +28,8 @@ const whatsappChat =
   settings.whatsapp &&
   `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hello ${brand.name}, I would like to talk about designing my home.`)}`;
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const header = await sitePicture("contact-header");
   const details = contactDetails();
   return (
     <Reveals>
@@ -40,7 +41,7 @@ export default function ContactPage() {
           </>
         }
         intro="Whether you are planning a new home, reimagining an existing space or simply exploring possibilities, we would love to hear your story."
-        arch={images.windowIronwork}
+        arch={header}
         size="compact"
       />
 

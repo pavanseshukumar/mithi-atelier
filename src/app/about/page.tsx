@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { about } from "@/content/about";
-import { home } from "@/content/home";
 import { brand } from "@/content/site";
 import { Reveals } from "@/components/motion/Reveals";
-import { images } from "@/content/images";
+import { getSitePictures, sitePicture } from "@/lib/server/pictures";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PortraitSlot } from "@/components/ui/PortraitSlot";
-import { CtaDoorway } from "@/components/home/CtaDoorway";
+import { ClosingDoorway } from "@/components/home/ClosingDoorway";
 import { PullQuote } from "@/components/home/PullQuote";
 
 export const metadata: Metadata = {
@@ -16,10 +15,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [header, { founder: portrait }] = await Promise.all([sitePicture("about-header"), getSitePictures()]);
   return (
     <Reveals>
-      <PageHeader title={about.intro.heading} arch={images.suiteSeaView}>
+      <PageHeader title={about.intro.heading} arch={header}>
         <div className="max-w-[56ch] space-y-5 text-espresso/90">
           {about.intro.paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
@@ -31,7 +31,7 @@ export default function AboutPage() {
       <section id="founder" aria-labelledby="founder-title" className="frame scroll-mt-24 py-24 md:py-40">
         <div className="grid-12 items-start gap-y-14">
           <div className="col-span-12 sm:col-span-7 lg:sticky lg:top-28 lg:col-span-5">
-            <PortraitSlot portrait={home.founder.portrait} />
+            <PortraitSlot portrait={portrait} />
           </div>
           <div className="col-span-12 lg:col-span-6 lg:col-start-7">
             <h2 id="founder-title" data-r className="text-h2">
@@ -155,7 +155,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <CtaDoorway />
+      <ClosingDoorway />
     </Reveals>
   );
 }

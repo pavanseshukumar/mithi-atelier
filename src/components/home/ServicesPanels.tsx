@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { home } from "@/content/home";
 import { services } from "@/content/services";
+import type { Picture } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { ServicesCarousel } from "./ServicesCarousel";
 
@@ -13,9 +14,9 @@ const two = (n: number) => String(n).padStart(2, "0");
 /**
  * Services · Panels. The six as tall photograph strips side by side; the one you point at or focus
  * opens wide to show its title, line and link, while the others narrow to a spine with a
- * vertical title. Below desktop they are a carousel of cards instead (ServicesCarousel).
+ * vertical title. `pictures` follow the order of the services. Below desktop they are a carousel of cards instead (ServicesCarousel).
  */
-export function ServicesPanels() {
+export function ServicesPanels({ pictures }: { pictures: Picture[] }) {
   const [active, setActive] = useState(0);
 
   const intro = (
@@ -31,6 +32,7 @@ export function ServicesPanels() {
     <section aria-label={home.services.heading} className="relative bg-espresso-deep pt-24 pb-28 text-ivory md:pt-36 md:pb-40">
       <div className="lg:hidden">
         <ServicesCarousel
+          pictures={pictures}
           heading={
             <h2 className="text-[clamp(2.1rem,10.5vw,4.5rem)] leading-[0.95] whitespace-nowrap">{home.services.heading}</h2>
           }
@@ -57,11 +59,12 @@ export function ServicesPanels() {
               )}
             >
               <Image
-                src={s.picture.src}
+                src={pictures[i].src}
                 alt=""
                 fill
                 sizes="50vw"
                 className={cn("object-cover transition-[transform,opacity] duration-[1200ms] ease-[var(--ease-expo)]", open ? "scale-100 opacity-100" : "scale-110 opacity-45")}
+                style={{ objectPosition: pictures[i].focus }}
               />
               <div className={cn("absolute inset-0 transition-colors duration-700", open ? "bg-gradient-to-t from-espresso-deep/95 via-espresso-deep/30 to-transparent" : "bg-espresso-deep/55")} />
 

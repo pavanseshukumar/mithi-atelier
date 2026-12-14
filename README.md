@@ -37,7 +37,7 @@ All copy lives in typed files in `src/content/`:
 | --- | --- |
 | `site.ts` | brand, **contact settings**, navigation |
 | `home.ts`, `about.ts`, `services.ts`, `online.ts`, `process.ts`, `faq.ts` | page copy |
-| `projects.ts` | case studies |
+| `projects.ts` | the first two case studies, until the owner edits them in the dashboard |
 | `enquiry.ts` | Start Your Project options, including the approved default budget ranges |
 | `leads.ts` | lead statuses and enquiry sources for the dashboard |
 | `privacy.ts` | privacy policy draft |
@@ -45,7 +45,8 @@ All copy lives in typed files in `src/content/`:
 Rules built into the site:
 
 - **Contact details** in `settings` are `null` until confirmed, and the site hides anything that is `null`. Never put placeholder numbers or addresses there.
-- **Case studies** are `status: "draft"` until the owner confirms the content and the permission to publish (especially work done for a previous employer). For now drafts are shown on the live site with library images standing in for their own, each tagged "Placeholder"; draft pages are `noindex` and left out of the sitemap. Publishing a project drops the placeholders, so add its real imagery first.
+- **Case studies** are managed in the dashboard (`/owner/projects`) and are `private`, `placeholder` or `published`. The two in the code start as `placeholder`: shown with library images standing in for their own, each tagged "Placeholder", `noindex` and left out of the sitemap. A published project shows only its own pictures. Publishing asks the owner to confirm permission, and work done for a previous employer must say so.
+- **Pictures from Google Drive** are loaded by link and never copied. Each must stay in Drive, shared as "Anyone with the link".
 - **Founder portrait** is `null`. A drawn monogram stands in until a real photograph is provided.
 - **Photographs** in `public/images/` are openly licensed pictures of Indian craft, materials and rooms from Wikimedia Commons (`src/content/images.ts`, credited on `/credits`). They set the atmosphere and are never presented as the atelier's projects. Replace them as her own photographs arrive.
 - **Privacy policy** is `reviewed: false`, shows a draft notice and is set to noindex until the owner and a legal adviser review it.
@@ -59,7 +60,7 @@ The API routes (`/api/enquiries`, `/api/contact`) validate input and apply a hon
 
 ## Owner dashboard
 
-`/owner` is the private dashboard: an overview, the enquiry list (search, filters, CSV export), each enquiry (status, follow-up date, private notes, edits, archive) and settings (budget options). It sits in its own full-screen shell over the site. Every page, action and download checks the session on the server (`src/lib/server/auth.ts`). Storage is in `src/lib/server/store.ts`. Setup: [OWNER-SETUP.md](OWNER-SETUP.md).
+`/owner` is the private dashboard: an overview, the enquiry list (search, filters, CSV export), each enquiry (status, follow-up date, private notes, edits, archive) and settings (budget options), projects and the site's pictures. It sits in its own full-screen shell over the site. Every page, action and download checks the session on the server (`src/lib/server/auth.ts`). Storage is in `src/lib/server/store.ts`. Setup: [OWNER-SETUP.md](OWNER-SETUP.md).
 
 ## Structure
 
@@ -75,5 +76,5 @@ Motion attributes: `data-r` (rise in), `data-r-img` (picture opens), `data-draw`
 
 - **Phase 1:** the public website.
 - **Phase 1.1 (this):** approved About copy, the founder's quote, shared budget ranges, enquiry storage, owner login and dashboard (leads, follow-ups, CSV export, budget settings).
-- **Phase 2:** enquiry emails (done), replies from the dashboard, projects edited from the dashboard.
+- **Phase 2:** enquiry emails (done), projects and pictures managed from the dashboard (done), replies from the dashboard.
 - **Phase 3:** Mithi Design Assistant (AI), SEO polish.

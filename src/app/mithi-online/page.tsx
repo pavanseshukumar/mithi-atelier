@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { online } from "@/content/online";
+import { sitePicture } from "@/lib/server/pictures";
 import { settings } from "@/content/site";
 import { jaaliMask } from "@/lib/jaali";
 import { Reveals } from "@/components/motion/Reveals";
 import { Button } from "@/components/ui/Button";
 import { Star } from "@/components/ui/Marquee";
 import { Packages } from "@/components/ui/Packages";
-import { CtaDoorway } from "@/components/home/CtaDoorway";
+import { ClosingDoorway } from "@/components/home/ClosingDoorway";
 
 export const metadata: Metadata = {
   title: "Mithi Online — Online Interior Design Across India",
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/mithi-online" },
 };
 
-export default function MithiOnlinePage() {
-  const [room, swatch] = online.pictures;
+export default async function MithiOnlinePage() {
+  const [room, swatch] = await Promise.all([sitePicture("online-header"), sitePicture("online-sample")]);
   return (
     <Reveals>
       {/* Opening: on ivory, so the site header reads above it. The room sits in the atelier's arch,
@@ -69,7 +70,7 @@ export default function MithiOnlinePage() {
               <div className="relative p-3">
                 <div className="load-fade absolute inset-0 rounded-t-[999px] border border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
                 <div className="arch-rise photo-grade relative aspect-[4/5] overflow-hidden rounded-t-[999px]">
-                  <Image src={room.src} alt={room.alt} fill preload sizes="(min-width: 1024px) 34vw, 80vw" className="object-cover" />
+                  <Image src={room.src} alt={room.alt} fill preload sizes="(min-width: 1024px) 34vw, 80vw" className="object-cover" style={{ objectPosition: room.focus }} />
                 </div>
               </div>
               {/* a material sample laid against it */}
@@ -77,7 +78,7 @@ export default function MithiOnlinePage() {
                 className="load-fade absolute bottom-0 left-0 aspect-square w-[38%] overflow-hidden rounded-full border-[6px] border-ivory shadow-[0_18px_40px_-18px_rgb(58_47_38/0.45)]"
                 style={{ ["--d" as string]: "900ms" }}
               >
-                <Image src={swatch.src} alt={swatch.alt} fill sizes="180px" className="object-cover" />
+                <Image src={swatch.src} alt={swatch.alt} fill sizes="180px" className="object-cover" style={{ objectPosition: swatch.focus }} />
               </div>
               {/* the session itself */}
               <p
@@ -149,7 +150,7 @@ export default function MithiOnlinePage() {
       </section>
 
       <Packages />
-      <CtaDoorway href={online.cta.href} />
+      <ClosingDoorway href={online.cta.href} />
     </Reveals>
   );
 }

@@ -46,7 +46,14 @@ export const nav: NavItem[] = [
 
 export const primaryCta: NavItem = { label: "Start Your Project", href: "/start-your-project" };
 
-export type Picture = { src: string; alt: string; width: number; height: number };
+export type Picture = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** The point that stays in view when the picture is cropped, as a CSS object-position: "50% 30%". */
+  focus?: string;
+};
 
 /**
  * A picture kept in Google Drive. `id` is the part of its share link between /d/ and /view.

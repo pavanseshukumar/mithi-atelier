@@ -64,4 +64,6 @@ Enquiries are archived, never deleted, from the dashboard. Customer attachments 
 ## What the owner can change
 
 - **Lead status, follow-up date, private notes** and the customer's details, on each enquiry.
+- **Projects** (Projects): add, edit, reorder, preview and publish them, with pictures from Google Drive in the same way. A new project stays private until it is published, which needs a cover picture and a tick that it may be shown. The first two projects are shown with placeholder pictures until then; "Make private" takes any project off the website. Only a private project can be deleted.
+- **Every picture on the website** (Images), by pasting a Google Drive link. The site loads it from Drive, so the file must stay there and stay shared as "Anyone with the link".
 - **Budget options** (Settings). The Start Your Project form, the dashboard filters and lead records all use this list. Changing it never alters earlier enquiries; each keeps the range the customer chose.

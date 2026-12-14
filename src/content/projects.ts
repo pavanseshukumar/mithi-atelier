@@ -19,7 +19,8 @@ export type ProjectRoom = { name: string; text: string | null; picture: ProjectP
 export type Project = {
   slug: string;
   name: string;
-  status: "draft" | "published";
+  /** See lib/project-form. */
+  status: "private" | "placeholder" | "published";
   order: number;
   featured: boolean;
   category: string;
@@ -53,11 +54,12 @@ export type Project = {
 
 const empty = { items: [] };
 
-export const projects: Project[] = [
+/** The first two projects. Once the owner saves one in the dashboard, that version is used instead (lib/server/projects). */
+export const seedProjects: Project[] = [
   {
     slug: "sobha-royal-pavilion",
     name: "SOBHA Royal Pavilion",
-    status: "draft", // publish only after the owner confirms content and permissions
+    status: "placeholder", // published from the dashboard, once the owner confirms content and permissions
     order: 1,
     featured: true,
     category: "Residential Interior Design",
@@ -87,7 +89,7 @@ export const projects: Project[] = [
   {
     slug: "abhigna-misty-woods",
     name: "ABHIGNA Misty Woods",
-    status: "draft",
+    status: "placeholder",
     order: 2,
     featured: true,
     category: "Residential Interior Design",
@@ -166,10 +168,10 @@ const placeholderSets: Record<string, PlaceholderSet> = {
   },
 };
 
-/** A draft with its empty image slots filled by placeholders; a published project is returned as it is. */
-function withPlaceholders(p: Project): Project {
+/** A placeholder project with its empty image slots filled; a published project is returned as it is. */
+export function withPlaceholders(p: Project): Project {
   const set = placeholderSets[p.slug];
-  if (p.status !== "draft" || !set) return p;
+  if (p.status !== "placeholder" || !set) return p;
   return {
     ...p,
     cover: p.cover ?? set.cover,
@@ -178,14 +180,4 @@ function withPlaceholders(p: Project): Project {
     details: p.details ?? set.details,
     rooms: p.rooms.length ? p.rooms : set.rooms,
   };
-}
-
-export function visibleProjects() {
-  return projects
-    .map(withPlaceholders)
-    .sort((a, b) => a.order - b.order);
-}
-
-export function findProject(slug: string) {
-  return visibleProjects().find((p) => p.slug === slug) ?? null;
 }

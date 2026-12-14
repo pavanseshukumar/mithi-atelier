@@ -37,7 +37,7 @@ export function DetailNotes({ picture, notes, name }: { picture: ProjectPicture;
             <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
             {notes.map((n, i) => (
               <button
-                key={n.title}
+                key={i}
                 type="button"
                 aria-label={`${num(i)}: ${n.title}`}
                 aria-describedby={`note-${i}`}
@@ -64,7 +64,7 @@ export function DetailNotes({ picture, notes, name }: { picture: ProjectPicture;
         <ol className="col-span-12 lg:col-span-4" aria-label={`${name}: details`}>
           {notes.map((n, i) => (
             <li
-              key={n.title}
+              key={i}
               id={`note-${i}`}
               data-r
               onMouseEnter={() => setActive(i)}

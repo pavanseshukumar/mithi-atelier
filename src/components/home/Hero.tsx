@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { home } from "@/content/home";
+import type { Picture } from "@/content/site";
 import { jaaliMask } from "@/lib/jaali";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
@@ -83,10 +84,9 @@ d.setProperty("--hero-clip-hidden","inset("+px(H-bottom)+" "+px(side)+" "+px(bot
  * whole screen and the lattice opens until they are standing in the room:
  * where stories become spaces.
  */
-export function Hero() {
+export function Hero({ picture: room }: { picture: Picture }) {
   const root = useRef<HTMLElement>(null);
   const { hero } = home;
-  const room = hero.picture;
 
   useGSAP(
     () => {
@@ -170,7 +170,7 @@ export function Hero() {
         <div className="hero-window absolute inset-0">
           <div className="hero-room absolute inset-0 photo-grade">
             {/* the picture is 16:9 and covers the screen, so on tall screens it is drawn wider than they are */}
-            <Image src={room.src} alt={room.alt} fill preload fetchPriority="high" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" quality={85} className="object-cover" />
+            <Image src={room.src} alt={room.alt} fill preload fetchPriority="high" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" quality={85} className="object-cover" style={{ objectPosition: room.focus }} />
           </div>
           <div className="hero-shade absolute inset-0 bg-[linear-gradient(to_top,rgb(58_47_38/0.72),rgb(58_47_38/0.42)_55%,rgb(58_47_38/0.35))]" aria-hidden />
           {/* carved depth: a darker stone edge under the face of the screen */}

@@ -1,4 +1,5 @@
 import { home } from "@/content/home";
+import { sitePicture } from "@/lib/server/pictures";
 import { Button } from "@/components/ui/Button";
 import { Photo } from "@/components/ui/Photo";
 import { Marquee } from "@/components/ui/Marquee";
@@ -11,8 +12,9 @@ const swatches = [
 ];
 
 /** Mithi Online, on the espresso field, with a mood board composed beside it. */
-export function OnlinePreview() {
+export async function OnlinePreview() {
   const { online } = home;
+  const [large, small] = await Promise.all([sitePicture("home-online-large"), sitePicture("home-online-small")]);
   return (
     <section aria-labelledby="online-title" className="bg-espresso-deep pb-20 text-ivory md:pb-28">
       <Marquee
@@ -52,10 +54,10 @@ export function OnlinePreview() {
         <div className="relative col-span-12 lg:col-span-6 lg:col-start-7">
           <div className="relative mx-auto aspect-[5/6] max-w-[620px] lg:mr-0 lg:max-w-[680px]">
             <div className="absolute top-0 left-0 w-[58%]">
-              <Photo picture={online.pictures[0]} ratio="4 / 5" sizes="30vw" speed={0.06} />
+              <Photo picture={large} ratio="4 / 5" sizes="30vw" speed={0.06} />
             </div>
             <div className="absolute right-0 bottom-[6%] w-[48%]">
-              <Photo picture={online.pictures[1]} ratio="1 / 1" sizes="25vw" speed={-0.05} />
+              <Photo picture={small} ratio="1 / 1" sizes="25vw" speed={-0.05} />
             </div>
             {/* phones: a chip beside each name, down the card; wider screens: a 2 × 2 grid of swatches */}
             <div data-r className="absolute top-[8%] right-0 w-[44%] bg-ivory p-3 text-espresso shadow-[0_24px_40px_-24px_rgb(0_0_0/0.55)] sm:w-[36%] sm:p-4">

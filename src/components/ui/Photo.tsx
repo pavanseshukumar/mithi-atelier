@@ -31,6 +31,7 @@ export function Photo({ picture, ratio, className, sizes = "(min-width: 768px) 5
           fetchPriority={preload ? "high" : undefined}
           loading={preload ? "eager" : "lazy"}
           className="object-cover"
+          style={{ objectPosition: picture.focus }}
         />
       </div>
     </div>

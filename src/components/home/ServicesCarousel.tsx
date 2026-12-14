@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { services } from "@/content/services";
+import type { Picture } from "@/content/site";
 import { cn } from "@/lib/cn";
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -12,7 +13,7 @@ const two = (n: number) => String(n).padStart(2, "0");
  * Our Services below desktop: the six as photograph cards in a row, swiped by hand or moved with the
  * two buttons at the top right, beside the heading. Nothing here is tied to the page's own scroll.
  */
-export function ServicesCarousel({ heading, intro }: { heading: ReactNode; intro: ReactNode }) {
+export function ServicesCarousel({ heading, intro, pictures }: { heading: ReactNode; intro: ReactNode; pictures: Picture[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const [edge, setEdge] = useState({ start: true, end: false });
@@ -93,11 +94,11 @@ export function ServicesCarousel({ heading, intro }: { heading: ReactNode; intro
         aria-label="Our services"
         className="frame relative mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain [scroll-padding-inline:var(--m)] [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
       >
-        {services.map((s) => (
+        {services.map((s, i) => (
           <li key={s.slug} className="w-[84%] shrink-0 snap-start sm:w-[46%]">
             <Link href={`/services#${s.slug}`} className="block">
               <div className="photo-grade relative aspect-[4/5] overflow-hidden bg-espresso">
-                <Image src={s.picture.src} alt="" fill sizes="(min-width: 640px) 46vw, 84vw" className="object-cover" />
+                <Image src={pictures[i].src} alt="" fill sizes="(min-width: 640px) 46vw, 84vw" className="object-cover" style={{ objectPosition: pictures[i].focus }} />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso-deep/95 via-espresso-deep/65 to-transparent" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                   <h3 className="text-[clamp(1.75rem,1rem+3vw,2.5rem)] leading-[1.05]">{s.title}</h3>

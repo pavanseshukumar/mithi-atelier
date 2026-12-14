@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { brand } from "@/content/site";
+import { brand, type Picture } from "@/content/site";
 
 /**
  * The founder's portrait. Until the real portrait is uploaded, a drawn
  * monogram sheet stands in — never a stock photograph of a person.
  */
-export function PortraitSlot({ portrait }: { portrait: null | { src: string; alt: string; width: number; height: number } }) {
+export function PortraitSlot({ portrait }: { portrait: Picture | null }) {
   if (portrait) {
     return (
       <div className="photo-grade relative aspect-[4/5] overflow-hidden" data-r-img>
-        <Image src={portrait.src} alt={portrait.alt} fill sizes="(min-width: 1024px) 35vw, 80vw" className="object-cover" />
+        <Image src={portrait.src} alt={portrait.alt} fill sizes="(min-width: 1024px) 35vw, 80vw" className="object-cover" style={{ objectPosition: portrait.focus }} />
       </div>
     );
   }

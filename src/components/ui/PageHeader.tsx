@@ -50,7 +50,7 @@ export function PageHeader({
             <div className="relative p-3">
               <div className="load-fade absolute inset-0 rounded-t-[999px] border border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
               <div className="arch-rise photo-grade relative aspect-[3/4] overflow-hidden rounded-t-[999px]">
-                <Image src={arch.src} alt={arch.alt} fill preload sizes="(min-width: 1024px) 30vw, 70vw" className="object-cover" />
+                <Image src={arch.src} alt={arch.alt} fill preload sizes="(min-width: 1024px) 30vw, 70vw" className="object-cover" style={{ objectPosition: arch.focus }} />
               </div>
             </div>
           </div>

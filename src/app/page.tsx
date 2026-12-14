@@ -1,3 +1,5 @@
+import { services } from "@/content/services";
+import { sitePicture } from "@/lib/server/pictures";
 import { Reveals } from "@/components/motion/Reveals";
 import { Hero } from "@/components/home/Hero";
 import { Manifesto } from "@/components/home/Manifesto";
@@ -10,7 +12,7 @@ import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { OnlinePreview } from "@/components/home/OnlinePreview";
 import { ProcessPreview } from "@/components/home/ProcessPreview";
 import { ClosingCta } from "@/components/home/ClosingCta";
-import { CtaDoorway } from "@/components/home/CtaDoorway";
+import { ClosingDoorway } from "@/components/home/ClosingDoorway";
 import { CtaSentence } from "@/components/home/CtaSentence";
 import { CtaRooms } from "@/components/home/CtaRooms";
 
@@ -27,22 +29,24 @@ const CTA_DEFAULT: (typeof CTA_OPTIONS)[number]["id"] = "doorway";
 
 const REVIEW = [{ group: "cta", label: "Closing CTA", options: CTA_OPTIONS, initial: CTA_DEFAULT }];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [hero, large, small, closing] = await Promise.all(["home-hero", "home-belief", "home-belief-small", "closing"].map(sitePicture));
+  const servicePictures = await Promise.all(services.map((s) => sitePicture(`service-${s.slug}`)));
   return (
     <Reveals>
-      <Hero />
-      <Manifesto />
-      <ServicesPanels />
+      <Hero picture={hero} />
+      <Manifesto large={large} small={small} />
+      <ServicesPanels pictures={servicePictures} />
       <Founder />
       <FeaturedProjects />
       <OnlinePreview />
       <div className="pt-28 md:pt-44" />
       <ProcessPreview />
       <div data-review-group="cta" data-review-option="story" hidden={CTA_DEFAULT !== "story"}>
-        <ClosingCta />
+        <ClosingCta picture={closing} />
       </div>
       <div data-review-group="cta" data-review-option="doorway" hidden={CTA_DEFAULT !== "doorway"}>
-        <CtaDoorway />
+        <ClosingDoorway />
       </div>
       <div data-review-group="cta" data-review-option="sentence" hidden={CTA_DEFAULT !== "sentence"}>
         <CtaSentence />

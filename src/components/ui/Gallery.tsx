@@ -47,6 +47,7 @@ export function Gallery({ items, label }: { items: Item[]; label: string }) {
                     fill
                     sizes={wide ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
                     className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-expo)] group-hover:scale-[1.03]"
+                    style={{ objectPosition: it.focus }}
                   />
                 </div>
                 {it.caption && <p className="mt-3 text-small text-taupe">{it.caption}</p>}

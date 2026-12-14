@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { home } from "@/content/home";
-import { visibleProjects } from "@/content/projects";
+import { getProjects } from "@/lib/server/projects";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
 import { Elevation } from "@/components/drawings/Elevation";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
@@ -8,11 +8,11 @@ import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 
 /**
- * Featured projects, drafts included (their stand-in images carry a "Placeholder"
+ * Featured projects, those with placeholders included (their stand-in images carry a "Placeholder"
  * tag). With no featured project, the section shows the atelier's drawing table.
  */
-export function FeaturedProjects() {
-  const featured = visibleProjects().filter((p) => p.featured);
+export async function FeaturedProjects() {
+  const featured = (await getProjects()).filter((p) => p.featured);
 
   return (
     <section aria-labelledby="projects-title" className="frame pb-28 md:pb-44">

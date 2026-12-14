@@ -6,6 +6,8 @@ import { logoutAction } from "./actions";
 const links = [
   { href: "/owner", label: "Overview" },
   { href: "/owner/enquiries", label: "Enquiries" },
+  { href: "/owner/projects", label: "Projects" },
+  { href: "/owner/images", label: "Images" },
   { href: "/owner/settings", label: "Settings" },
 ] as const;
 
@@ -19,13 +21,13 @@ export function OwnerFrame({ active, email, children }: { active: (typeof links)
             {brand.name} <span className="text-small font-sans text-taupe">· Owner</span>
           </p>
           <nav aria-label="Dashboard" className="order-3 w-full md:order-none md:w-auto">
-            <ul className="flex gap-1">
+            <ul className="-mx-1.5 flex flex-wrap justify-between md:mx-0 md:gap-1">
               {links.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     aria-current={active === l.href ? "page" : undefined}
-                    className="block rounded-sm px-3 py-2 text-small font-medium hover:bg-espresso/5 aria-[current=page]:bg-espresso aria-[current=page]:text-ivory"
+                    className="block rounded-sm px-1.5 py-2 text-[0.8125rem] font-medium sm:px-3 sm:text-small hover:bg-espresso/5 aria-[current=page]:bg-espresso aria-[current=page]:text-ivory"
                   >
                     {l.label}
                   </Link>
