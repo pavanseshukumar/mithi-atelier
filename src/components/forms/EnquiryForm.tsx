@@ -281,7 +281,7 @@ export function EnquiryForm({
         requestMails(json.enquiryId);
         const missed: string[] = [];
         for (const [i, f] of (json.enquiryId ? files : []).entries()) {
-          setStatus({ kind: "sending", message: `Sending file ${i + 1} of ${files.length}…` });
+          setStatus({ kind: "sending", message: `Sending ${i + 1} of ${files.length}…` });
           if (!(await uploadFile(json.enquiryId, i, f))) missed.push(f.name);
         }
         setStatus({ kind: "done", id: json.enquiryId, missed });
@@ -721,7 +721,8 @@ export function EnquiryForm({
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
+      {/* one row on phones too: the buttons give up some padding and letter spacing there */}
+      <div className="mt-14 flex items-center justify-between gap-3 max-sm:[&_.btn]:gap-2.5 max-sm:[&_.btn]:whitespace-nowrap max-sm:[&_.btn]:px-5 max-sm:[&_.btn]:tracking-[0.08em] max-[359px]:[&_.btn]:px-3.5! max-[359px]:[&_.btn]:tracking-[0.02em]! sm:gap-4">
         {step > 0 ? (
           <button type="button" className="btn btn-line" onClick={() => go(step - 1)} disabled={status.kind === "sending"}>
             <span>Back</span>
