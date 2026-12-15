@@ -72,7 +72,7 @@ export function CtaSentence() {
           {room?.picture && (
             <span
               key={room.value}
-              className="cta-arch-in photo-grade relative ml-[0.18em] inline-block h-[0.86em] w-[0.66em] overflow-hidden rounded-t-full align-[-0.1em]"
+              className="cta-arch-in relative ml-[0.18em] inline-block h-[0.86em] w-[0.66em] overflow-hidden rounded-t-full align-[-0.1em]"
               aria-hidden
             >
               <Image src={room.picture.src} alt="" fill sizes="90px" className="object-cover" />

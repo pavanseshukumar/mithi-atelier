@@ -40,7 +40,7 @@ export function Gallery({ items, label }: { items: Item[]; label: string }) {
           return (
             <li key={it.src + i} className={cn("col-span-12", wide ? "md:col-span-8" : "md:col-span-4", i % 3 === 2 && "md:mt-24")}>
               <button type="button" onClick={() => setIndex(i)} className="group block w-full text-left" aria-label={`View full screen: ${it.alt}`}>
-                <div className="photo-grade relative overflow-hidden" style={{ aspectRatio: wide ? "16 / 10" : "4 / 5" }} data-r-img>
+                <div className="relative overflow-hidden" style={{ aspectRatio: wide ? "16 / 10" : "4 / 5" }} data-r-img>
                   <Image
                     src={it.src}
                     alt={it.alt}

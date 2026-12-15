@@ -77,7 +77,7 @@ export function RoomWalk({ rooms, name }: { rooms: ProjectRoom[]; name: string }
           {rooms.map((r, i) => (
             <li key={r.name + i} data-card className="w-[84%] shrink-0 snap-start md:w-[min(64vw,1040px)]">
               <figure>
-                <div className="photo-grade relative aspect-[4/5] overflow-hidden bg-espresso sm:aspect-[16/10] md:h-[58svh] md:aspect-auto">
+                <div className="relative aspect-[4/5] overflow-hidden bg-espresso sm:aspect-[16/10] md:h-[58svh] md:aspect-auto">
                   {r.picture.placeholder && <PlaceholderTag />}
                   <Image src={r.picture.src} alt={r.picture.alt} fill sizes="(min-width: 768px) 64vw, 84vw" className="object-cover" style={{ objectPosition: r.picture.focus }} />
                   <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-espresso-deep/90 via-espresso-deep/40 to-transparent" />

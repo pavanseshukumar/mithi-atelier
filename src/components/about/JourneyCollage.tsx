@@ -43,7 +43,7 @@ export function JourneyCollage({ pictures }: { pictures: Record<string, Picture 
             return (
               <div key={id} data-r>
                 <figure className={cn("bg-white p-1.5 shadow-[0_10px_30px_-12px_rgb(58_47_38/0.35)] ring-1 ring-espresso/10 sm:p-2", lie)}>
-                  <div className={cn("relative overflow-hidden", pic ? "photo-grade bg-stone/40" : "paper-grid bg-ivory")} style={{ aspectRatio: j.ratio }}>
+                  <div className={cn("relative overflow-hidden", pic ? "bg-stone/40" : "paper-grid bg-ivory")} style={{ aspectRatio: j.ratio }}>
                     {pic ? (
                       <Image src={pic.src} alt={pic.alt} fill sizes="(min-width: 640px) 300px, 50vw" className="object-cover" style={{ objectPosition: pic.focus }} />
                     ) : (

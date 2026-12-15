@@ -168,7 +168,7 @@ export function Hero({ picture: room }: { picture: Picture }) {
 
         {/* The room, seen through the screen */}
         <div className="hero-window absolute inset-0">
-          <div className="hero-room absolute inset-0 photo-grade">
+          <div className="hero-room absolute inset-0">
             {/* the picture is 16:9 and covers the screen, so on tall screens it is drawn wider than they are */}
             <Image src={room.src} alt={room.alt} fill preload fetchPriority="high" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" quality={85} className="object-cover" style={{ objectPosition: room.focus }} />
           </div>

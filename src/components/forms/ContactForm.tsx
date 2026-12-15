@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { contactSchema } from "@/lib/enquiry-schema";
 import { cn } from "@/lib/cn";
+import { ScrollTrigger } from "@/lib/gsap";
 import { requestMails } from "@/lib/notify";
 import { Field, Honeypot, inputClass } from "./fields";
 
@@ -20,6 +21,24 @@ export function ContactForm() {
   const busy = useRef(false);
   /** Made on first send and reused on retries, so the server can drop duplicates. */
   const submissionKey = () => (idRef.current ??= crypto.randomUUID());
+
+  const thanksRef = useRef<HTMLDivElement>(null);
+  const done = status.kind === "done";
+
+  /**
+   * The thank-you note is much shorter than the form, so on a phone the page below slides up past it.
+   * Before that is painted, bring the note into view, and let the entrances further down learn their
+   * new positions: with the old ones they stayed hidden.
+   */
+  useLayoutEffect(() => {
+    const el = thanksRef.current;
+    if (!done || !el) return;
+    const { top, bottom } = el.getBoundingClientRect();
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (top < margin || bottom > window.innerHeight) window.scrollTo({ top: top + window.scrollY - margin, behavior: "instant" });
+    el.focus({ preventScroll: true }); // the button that had the focus is gone
+    ScrollTrigger.refresh();
+  }, [done]);
 
   const set = (k: keyof typeof v, val: string) => {
     setV((s) => ({ ...s, [k]: val }));
@@ -64,9 +83,9 @@ export function ContactForm() {
     requestAnimationFrame(() => document.getElementById("c-message")?.focus());
   };
 
-  if (status.kind === "done") {
+  if (done) {
     return (
-      <div className="py-6">
+      <div ref={thanksRef} tabIndex={-1} className="scroll-mt-64 py-6 outline-none">
         <div role="status">
           <p className="serif text-[2rem] leading-tight">Thank you, {v.name.split(" ")[0]}.</p>
           <p className="mt-4 max-w-[48ch]">Your message has reached the atelier. We will reply by email.</p>

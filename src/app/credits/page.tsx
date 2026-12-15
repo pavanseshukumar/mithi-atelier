@@ -21,7 +21,7 @@ export default function CreditsPage() {
         <ul className="grid gap-x-[var(--g)] gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {credits.map((c) => (
             <li key={c.src}>
-              <div className="photo-grade relative aspect-[4/3] overflow-hidden bg-stone/40">
+              <div className="relative aspect-[4/3] overflow-hidden bg-stone/40">
                 <Image src={c.src} alt={c.alt} fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
               </div>
               <p className="mt-4 text-small">

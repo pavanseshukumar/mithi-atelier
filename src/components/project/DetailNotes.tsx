@@ -29,7 +29,7 @@ export function DetailNotes({ picture, notes, name }: { picture: ProjectPicture;
       <div className="grid-12 mt-12 gap-y-10 md:mt-16">
         <div className="col-span-12 lg:col-span-8">
           <div
-            className="photo-grade relative overflow-hidden bg-stone/40"
+            className="relative overflow-hidden bg-stone/40"
             style={{ aspectRatio: `${picture.width} / ${picture.height}` }}
             data-r-img
           >

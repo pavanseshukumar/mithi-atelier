@@ -7,12 +7,15 @@ import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 
+/** The home page stays short; the portfolio shows the rest. */
+const MOST = 3;
+
 /**
- * Featured projects, those with placeholders included (their stand-in images carry a "Placeholder"
+ * The first few featured projects, in the order set in the dashboard, those with placeholders included (their stand-in images carry a "Placeholder"
  * tag). With no featured project, the section shows the atelier's drawing table.
  */
 export async function FeaturedProjects() {
-  const featured = (await getProjects()).filter((p) => p.featured);
+  const featured = (await getProjects()).filter((p) => p.featured).slice(0, MOST);
 
   return (
     <section aria-labelledby="projects-title" className="frame pb-28 md:pb-44">

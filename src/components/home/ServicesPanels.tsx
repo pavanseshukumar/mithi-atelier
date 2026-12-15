@@ -53,7 +53,7 @@ export function ServicesPanels({ pictures }: { pictures: Picture[] }) {
               key={s.slug}
               onMouseEnter={() => setActive(i)}
               className={cn(
-                "photo-grade relative overflow-hidden bg-espresso transition-[flex-grow] duration-[900ms] ease-[var(--ease-expo)] motion-reduce:transition-none",
+                "relative overflow-hidden bg-espresso transition-[flex-grow] duration-[900ms] ease-[var(--ease-expo)] motion-reduce:transition-none",
                 "min-w-0 basis-0",
                 open ? "grow-[5]" : "grow",
               )}

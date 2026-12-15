@@ -29,7 +29,7 @@ export function CtaRooms() {
         {cta.rooms.list.map((r) => (
           <li key={r.room} className="w-[62vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none lg:flex-1">
             <Link href={startHref({ room: r.room })} className="cta-room group block" aria-label={`Begin with the ${r.label.toLowerCase()}`}>
-              <span className="cta-room-arch photo-grade relative block aspect-[3/5] overflow-hidden bg-espresso-deep lg:aspect-auto lg:h-[min(58svh,560px)]">
+              <span className="cta-room-arch relative block aspect-[3/5] overflow-hidden bg-espresso-deep lg:aspect-auto lg:h-[min(58svh,560px)]">
                 <Image src={r.picture.src} alt="" fill sizes="(min-width: 1024px) 19vw, 62vw" className="object-cover" style={{ objectPosition: r.focus }} />
               </span>
               <span className="mt-5 flex items-baseline justify-between gap-3 border-t border-line pt-4">

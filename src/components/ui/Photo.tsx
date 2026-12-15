@@ -13,11 +13,11 @@ type Props = {
   caption?: string;
 };
 
-/** A photograph with the house grade, an optional reveal and parallax drift. */
+/** A photograph in its own colours, with an optional reveal and parallax drift. */
 export function Photo({ picture, ratio, className, sizes = "(min-width: 768px) 50vw, 100vw", reveal = true, speed, preload, caption }: Props) {
   const frame = (
     <div
-      className={cn("photo-grade relative overflow-hidden bg-stone/40", !caption && className)}
+      className={cn("relative overflow-hidden bg-stone/40", !caption && className)}
       style={{ aspectRatio: ratio ?? `${picture.width} / ${picture.height}` }}
       {...(reveal ? { "data-r-img": "" } : {})}
     >

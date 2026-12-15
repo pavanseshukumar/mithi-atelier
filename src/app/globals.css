@@ -386,11 +386,6 @@ img {
   }
 }
 
-/* Photograph treatment: one warm, soft grade for every demo picture */
-.photo-grade img {
-  filter: saturate(0.82) sepia(0.08) contrast(0.98);
-}
-
 /* Lenis */
 html.lenis,
 html.lenis body {

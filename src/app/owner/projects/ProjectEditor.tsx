@@ -175,7 +175,7 @@ export function ProjectEditor({ slug, status, seed, initial, justSaved }: Props)
           </label>
           <label className="flex items-center gap-2.5 text-small font-medium">
             <input type="checkbox" checked={d.featured} onChange={(e) => set("featured", e.target.checked)} className="size-4 accent-[var(--espresso)]" />
-            Also show it on the home page
+            Also show it on the home page (the first three in your order appear there)
           </label>
         </Part>
 

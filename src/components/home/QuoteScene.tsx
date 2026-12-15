@@ -78,7 +78,7 @@ export function QuoteScene() {
           </blockquote>
           <div className="qs-frame relative col-span-12 aspect-[4/3] overflow-hidden bg-white lg:col-span-6 lg:col-start-7">
             <div className="paper-grid absolute inset-0" aria-hidden />
-            <div className="qs-photo photo-grade absolute inset-0">
+            <div className="qs-photo absolute inset-0">
               <Image src={quote.picture.src} alt={quote.picture.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
             </div>
             <div className="qs-ink pointer-events-none absolute inset-0 text-espresso">

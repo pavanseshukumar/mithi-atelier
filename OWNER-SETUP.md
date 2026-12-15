@@ -49,7 +49,7 @@ Once this is set up, every new enquiry or message sends two emails: an alert to 
 
 To stop the website from using the mailbox, delete the app password in the Google account. Changing the Google password also cancels app passwords; then create a new one.
 
-Automatic confirmations are limited to 3 a day per address and 100 a day in total, so the forms cannot be misused to flood anyone. Each enquiry shows whether its emails went out, with a button to try again.
+Automatic confirmations are limited to 10 a day per address and 100 a day in total, so the forms cannot be misused to flood anyone. Each enquiry shows whether its emails went out, with a button to try again.
 
 With an own domain later, only the variables change: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, and `MAIL_FROM` if the sender differs from the sign-in.
 

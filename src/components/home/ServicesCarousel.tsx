@@ -36,7 +36,7 @@ export function ServicesCarousel({ heading, intro, pictures }: { heading: ReactN
         {services.map((s, i) => (
           <li key={s.slug} data-card className="w-[84%] shrink-0 snap-start sm:w-[46%]">
             <Link href={`/services#${s.slug}`} className="block">
-              <div className="photo-grade relative aspect-[4/5] overflow-hidden bg-espresso">
+              <div className="relative aspect-[4/5] overflow-hidden bg-espresso">
                 <Image src={pictures[i].src} alt="" fill sizes="(min-width: 640px) 46vw, 84vw" className="object-cover" style={{ objectPosition: pictures[i].focus }} />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso-deep/95 via-espresso-deep/65 to-transparent" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">

@@ -48,7 +48,7 @@ export function MaterialBoard() {
                 {/* the pin */}
                 <Star className="absolute -top-2.5 left-1/2 z-10 size-5 -translate-x-1/2 text-espresso drop-shadow-[0_2px_2px_rgb(58_47_38/0.35)]" />
                 <div className="bg-ivory p-2.5 pb-0 shadow-[0_18px_30px_-22px_rgb(58_47_38/0.55)] transition-shadow duration-700 group-hover:shadow-[0_34px_50px_-26px_rgb(58_47_38/0.6)] md:p-3 md:pb-0">
-                  <div className="photo-grade relative aspect-square overflow-hidden">
+                  <div className="relative aspect-square overflow-hidden">
                     <Image
                       src={s.picture.src}
                       alt={s.picture.alt}

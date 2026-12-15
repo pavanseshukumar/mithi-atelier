@@ -69,7 +69,7 @@ export default async function MithiOnlinePage() {
               {/* the arch */}
               <div className="relative p-3">
                 <div className="load-fade absolute inset-0 rounded-t-[999px] border border-espresso/30" style={{ ["--d" as string]: "700ms" }} aria-hidden />
-                <div className="arch-rise photo-grade relative aspect-[4/5] overflow-hidden rounded-t-[999px]">
+                <div className="arch-rise relative aspect-[4/5] overflow-hidden rounded-t-[999px]">
                   <Image src={room.src} alt={room.alt} fill preload sizes="(min-width: 1024px) 34vw, 80vw" className="object-cover" style={{ objectPosition: room.focus }} />
                 </div>
               </div>

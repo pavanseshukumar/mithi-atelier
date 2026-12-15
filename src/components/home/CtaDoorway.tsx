@@ -114,7 +114,7 @@ export function CtaDoorway({ href = home.cta.button.href, picture }: { href?: st
 
         {/* the room beyond */}
         <div className="dw-room absolute inset-0">
-          <div className="dw-photo photo-grade absolute inset-0">
+          <div className="dw-photo absolute inset-0">
             <Image src={picture.src} alt={picture.alt} fill sizes="100vw" className="object-cover" style={{ objectPosition: picture.focus }} />
           </div>
           <div className="dw-shade absolute inset-0 bg-gradient-to-t from-espresso-deep/95 via-espresso-deep/60 to-espresso-deep/25" aria-hidden />

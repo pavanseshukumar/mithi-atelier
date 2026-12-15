@@ -8,7 +8,7 @@ import { brand, type Picture } from "@/content/site";
 export function PortraitSlot({ portrait }: { portrait: Picture | null }) {
   if (portrait) {
     return (
-      <div className="photo-grade relative aspect-[4/5] overflow-hidden" data-r-img>
+      <div className="relative aspect-[4/5] overflow-hidden" data-r-img>
         <Image src={portrait.src} alt={portrait.alt} fill sizes="(min-width: 1024px) 35vw, 80vw" className="object-cover" style={{ objectPosition: portrait.focus }} />
       </div>
     );

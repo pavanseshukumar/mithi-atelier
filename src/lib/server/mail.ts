@@ -105,7 +105,7 @@ export const sendAlert = (m: Omit<Mail, "to" | "auto">) => sendMail({ ...m, to: 
    Anyone can type someone else's address into a form. These keep the site from being used to
    pester a stranger, and keep a burst of junk from using up the mailbox's daily allowance. */
 
-const PER_ADDRESS = 3;
+const PER_ADDRESS = 10;
 const PER_DAY = 100;
 
 /** "v2" because the first counts also included emails that never went out. */
