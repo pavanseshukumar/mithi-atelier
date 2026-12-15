@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Lightbox, type GalleryItem } from "@/components/ui/Lightbox";
+import type { GalleryItem } from "@/components/ui/Lightbox";
 import { cn } from "@/lib/cn";
 
 /** How long each picture stays while playing. */
@@ -20,8 +20,8 @@ function paneRatio(items: GalleryItem[]) {
 /**
  * One picture at a time, always whole: a picture of another shape than the pane gets a margin, never
  * a crop. It plays by itself once in view, round and round, until paused; it waits while the mouse
- * rests on the picture, while it is out of view or open full screen, and does not start by itself
- * with reduced motion. Also moved with the buttons, or by swiping.
+ * rests on the picture or it is out of view, and does not start by itself with reduced motion. Also
+ * moved with the buttons, or by swiping.
  */
 export function Slideshow({ items, label }: { items: GalleryItem[]; label: string }) {
   const n = items.length;
@@ -29,20 +29,17 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
   const [playing, setPlaying] = useState<boolean | null>(null); // null until first seen
   const [inView, setInView] = useState(false);
   const [hover, setHover] = useState(false);
-  const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const slides = useRef<(HTMLLIElement | null)[]>([]);
   const bar = useRef<HTMLSpanElement>(null);
   const timer = useRef<Animation | null>(null);
   const down = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false);
 
   const go = useCallback((dir: 1 | -1) => setAt((s) => ({ i: (s.i + dir + n) % n, from: s.i, dir })), [n]);
-  const close = useCallback(() => setOpen(false), []);
 
   const several = n > 1;
   const play = several && playing === true;
-  const held = !inView || hover || open;
+  const held = !inView || hover;
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -89,7 +86,6 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
   if (!n) return null;
 
   const onDown = (e: PointerEvent) => {
-    swiped.current = false;
     down.current = { x: e.clientX, y: e.clientY };
   };
   const onUp = (e: PointerEvent) => {
@@ -98,7 +94,6 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
     if (!from || !several) return;
     const dx = e.clientX - from.x;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(e.clientY - from.y)) return;
-    swiped.current = true; // so the click that follows does not open the picture
     go(dx < 0 ? 1 : -1);
   };
 
@@ -110,7 +105,6 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
     <div ref={root} role="group" aria-roledescription="carousel" aria-label={label}>
       <ul
         data-r
-        data-enlarge
         className="relative max-h-[80svh] w-full touch-pan-y overflow-hidden bg-stone/40 select-none"
         style={{ aspectRatio: paneRatio(items) }}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
@@ -128,14 +122,7 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
             className={cn("absolute inset-0", i !== at.i && "invisible")}
             aria-hidden={i !== at.i}
           >
-            <button
-              type="button"
-              onClick={() => !swiped.current && setOpen(true)}
-              className="absolute inset-0 size-full focus-visible:-outline-offset-4"
-              aria-label={`View full screen: ${it.alt}`}
-            >
-              {near(i) && <Image src={it.src} alt={it.alt} fill sizes="100vw" draggable={false} className="object-contain" />}
-            </button>
+            {near(i) && <Image src={it.src} alt={it.alt} fill sizes="100vw" draggable={false} className="object-contain" />}
           </li>
         ))}
       </ul>
@@ -177,8 +164,6 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
           </div>
         )}
       </div>
-
-      <Lightbox items={items} label={label} index={open ? at.i : null} onStep={go} onClose={close} />
     </div>
   );
 }

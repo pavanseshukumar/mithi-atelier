@@ -16,7 +16,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** One picture of a set, whole and full screen (arrow keys, Esc). Used by Gallery and Slideshow. */
+/** One picture of a set, whole and full screen (arrow keys, Esc). Used by Gallery. */
 export function Lightbox({ items, label, index, onStep, onClose }: Props) {
   const reduce = useReducedMotion();
   const open = index !== null;
