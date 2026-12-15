@@ -37,15 +37,7 @@ export const pictureSlots: PictureSlot[] = [
   { id: "home-online-small", page: "Home", label: "Mithi Online, small picture", where: "In the mood board, lower right", crops: [{ label: "On the site", ratio: "1 / 1" }], minWidth: 700, original: home.online.pictures[1] },
   { id: "closing", page: "Every page", label: "Closing doorway", where: "The room you walk into at the foot of the pages", crops: fullScreen, minWidth: 1600, original: home.cta.picture },
   { id: "about-header", page: "About", label: "Page opening", where: "In the arch beside the title", crops: arch, minWidth: 900, original: images.suiteSeaView },
-  ...about.story.journey.map((j) => ({
-    id: j.id,
-    page: "About",
-    label: `Journey: ${j.place}`,
-    where: `In the collage beside the founder’s story (${j.note}). Without one, a drawing is shown`,
-    crops: [{ label: "In the collage", ratio: j.ratio }],
-    minWidth: 600,
-    original: null,
-  })),
+  { id: about.story.print.id, page: "About", label: "Founder’s story", where: "The print beside the founder’s story. Without one, a drawing of the sea is shown", crops: [{ label: "On the site", ratio: about.story.print.ratio }], minWidth: 900, original: null },
   { id: "services-header", page: "Services", label: "Page opening", where: "In the arch beside the title", crops: arch, minWidth: 900, original: images.diningTeal },
   ...services.map((s) => ({
     id: `service-${s.slug}`,

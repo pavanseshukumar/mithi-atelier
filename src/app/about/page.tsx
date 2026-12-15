@@ -3,7 +3,7 @@ import { about } from "@/content/about";
 import { brand } from "@/content/site";
 import { Reveals } from "@/components/motion/Reveals";
 import { getSitePictures, sitePicture } from "@/lib/server/pictures";
-import { JourneyCollage } from "@/components/about/JourneyCollage";
+import { JourneyPrint } from "@/components/about/JourneyPrint";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PortraitSlot } from "@/components/ui/PortraitSlot";
 import { ClosingDoorway } from "@/components/home/ClosingDoorway";
@@ -93,14 +93,14 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* The founder's story, set as a letter beside a collage of its places */}
+      {/* The founder's story, set as a letter beside a print of where it begins */}
       <section aria-labelledby="story-title" className="bg-white/55 py-28 md:py-44">
         <div className="frame grid-12 gap-y-12">
           <h2 id="story-title" data-r className="col-span-12 text-h2 lg:col-span-10">
             {about.story.heading}
           </h2>
-          <div className="col-span-12 max-w-[34rem] lg:col-span-5">
-            <JourneyCollage pictures={pictures} />
+          <div className="col-span-12 lg:col-span-5">
+            <JourneyPrint picture={pictures[about.story.print.id]} />
           </div>
           <div className="col-span-12 space-y-6 lg:sticky lg:top-32 lg:col-span-6 lg:col-start-7 lg:self-start">
             {about.story.paragraphs.map((p, i) => (

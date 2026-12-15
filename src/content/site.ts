@@ -17,7 +17,7 @@ export const brand = {
   copyrightYear: 2026,
   founder: {
     name: "Maidhili Medidi",
-    title: "Founder & Principal Interior Designer",
+    title: "Founder & Interior Designer",
   },
 };
 

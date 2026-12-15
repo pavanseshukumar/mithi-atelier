@@ -4,6 +4,7 @@ import { Reveals } from "@/components/motion/Reveals";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { Photo } from "@/components/ui/Photo";
 import { Gallery } from "@/components/ui/Gallery";
+import { Slideshow } from "@/components/ui/Slideshow";
 import { FloorPlan } from "@/components/drawings/FloorPlan";
 import { ClosingDoorway } from "@/components/home/ClosingDoorway";
 import { RoomWalk } from "@/components/project/RoomWalk";
@@ -135,7 +136,11 @@ export function ProjectView({ project: p, next }: { project: Project; next: Proj
               {title as string}
             </h2>
             <div className="mt-12">
-              <Gallery items={g.items} label={`${p.name}: ${title}`} />
+              {g !== p.layouts ? (
+                <Slideshow items={g.items} label={`${p.name}: ${title}`} />
+              ) : (
+                <Gallery items={g.items} label={`${p.name}: ${title}`} />
+              )}
             </div>
           </section>
         ) : null,
