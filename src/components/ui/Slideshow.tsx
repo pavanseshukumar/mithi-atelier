@@ -6,7 +6,7 @@ import { Lightbox, type GalleryItem } from "@/components/ui/Lightbox";
 import { cn } from "@/lib/cn";
 
 /** How long each picture stays while playing. */
-const STAY = 5000;
+const STAY = 2500;
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,6 +110,7 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
     <div ref={root} role="group" aria-roledescription="carousel" aria-label={label}>
       <ul
         data-r
+        data-enlarge
         className="relative max-h-[80svh] w-full touch-pan-y overflow-hidden bg-stone/40 select-none"
         style={{ aspectRatio: paneRatio(items) }}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
@@ -130,7 +131,7 @@ export function Slideshow({ items, label }: { items: GalleryItem[]; label: strin
             <button
               type="button"
               onClick={() => !swiped.current && setOpen(true)}
-              className="absolute inset-0 size-full cursor-zoom-in focus-visible:-outline-offset-4"
+              className="absolute inset-0 size-full focus-visible:-outline-offset-4"
               aria-label={`View full screen: ${it.alt}`}
             >
               {near(i) && <Image src={it.src} alt={it.alt} fill sizes="100vw" draggable={false} className="object-contain" />}

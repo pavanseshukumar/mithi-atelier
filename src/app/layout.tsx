@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Suspense } from "react";
 import { ScrollReset, SmoothScroll } from "@/components/motion/SmoothScroll";
 import { CursorLabel } from "@/components/motion/CursorLabel";
+import { GlassLens } from "@/components/motion/GlassLens";
 import { Preloader } from "@/components/layout/Preloader";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { brand, settings } from "@/content/site";
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollReset />
         </Suspense>
         <CursorLabel />
+        <GlassLens />
         <Header />
         <main id="main" className="relative z-10 bg-ivory">
           {children}

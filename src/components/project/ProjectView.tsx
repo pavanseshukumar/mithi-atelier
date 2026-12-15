@@ -31,7 +31,7 @@ export function ProjectView({ project: p, next }: { project: Project; next: Proj
 
   return (
     <Reveals>
-      <header className="frame pt-[140px] pb-16 md:pt-[180px] md:pb-24">
+      <header className="frame pt-[140px] pb-12 md:pt-[180px] md:pb-16">
         <p className="label load-fade text-taupe">
           <Link href="/portfolio" className="u-link">
             Portfolio
@@ -57,7 +57,8 @@ export function ProjectView({ project: p, next }: { project: Project; next: Proj
         {p.attribution && <p className="load-fade mt-8 max-w-[60ch] text-small text-taupe">{p.attribution}</p>}
       </header>
 
-      <div className="frame">
+      {/* the space below belongs to the cover, as any of the sections may come next */}
+      <div className="frame mb-24 md:mb-36">
         {p.cover ? (
           <div className="relative">
             {p.cover.placeholder && <PlaceholderTag />}
@@ -72,7 +73,7 @@ export function ProjectView({ project: p, next }: { project: Project; next: Proj
 
       {/* Project Story → Design Concept */}
       {(story.length > 0 || p.designDirection.length > 0) && (
-        <section aria-labelledby="story-title" className="frame py-24 md:py-36">
+        <section aria-labelledby="story-title" className="frame pb-24 md:pb-36">
           <h2 id="story-title" data-r className="text-h2">
             Project Story
           </h2>

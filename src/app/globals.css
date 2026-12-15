@@ -262,6 +262,68 @@ img {
   background-size: 100% 1px;
 }
 
+/* A picture that opens full screen: a magnifying glass follows the mouse (motion/GlassLens) */
+[data-enlarge],
+[data-enlarge] button {
+  cursor: zoom-in;
+}
+.has-lens [data-enlarge],
+.has-lens [data-enlarge] button {
+  cursor: none;
+}
+.glass-lens {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70; /* under the full-screen viewer */
+  pointer-events: none;
+  visibility: hidden;
+  scale: 0.6;
+  opacity: 0;
+  transition: scale 350ms var(--ease-out), opacity 200ms ease, visibility 0s 200ms;
+}
+.glass-lens[data-on] {
+  visibility: visible;
+  scale: 1;
+  opacity: 1;
+  transition: scale 350ms var(--ease-out), opacity 200ms ease;
+}
+.glass-lens-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-backdrop-filter: brightness(1.08) saturate(1.15);
+  backdrop-filter: brightness(1.08) saturate(1.15);
+  backdrop-filter: url("#lens-bend") brightness(1.06) saturate(1.12);
+  background:
+    radial-gradient(ellipse 42% 22% at 34% 17%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(circle, transparent 60%, rgb(255 255 255 / 0.22) 70%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.75),
+    inset 3px 4px 7px rgb(255 255 255 / 0.65),
+    inset -4px -5px 9px rgb(73 59 48 / 0.35),
+    0 0 0 1.5px rgb(73 59 48 / 0.55),
+    0 10px 24px -6px rgb(58 47 38 / 0.5);
+}
+.glass-lens-handle {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(100% + 1px);
+  width: 46px;
+  height: 14px;
+  border-radius: 5px 9px 9px 5px;
+  transform: rotate(45deg);
+  transform-origin: -47px 50%; /* the centre of the lens */
+  -webkit-backdrop-filter: blur(5px) saturate(1.3);
+  backdrop-filter: blur(5px) saturate(1.3);
+  background: linear-gradient(rgb(160 134 112 / 0.75), rgb(73 59 48 / 0.82) 55%, rgb(110 90 74 / 0.8));
+  box-shadow:
+    inset 0 1.5px 1.5px rgb(255 255 255 / 0.65),
+    inset 0 -1px 2px rgb(255 255 255 / 0.25),
+    0 0 0 1px rgb(58 47 38 / 0.35),
+    0 8px 16px -4px rgb(58 47 38 / 0.5);
+}
+
 /* Text link with an always-visible line */
 .text-link {
   text-decoration: underline;
