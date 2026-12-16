@@ -1,11 +1,11 @@
 import type { NextConfig } from "next";
 
 /**
- * The public address, for canonical links, the sitemap and robots.txt. Set NEXT_PUBLIC_SITE_URL
- * once the site has its own domain; until then Netlify's primary address (its build-time URL) is used,
- * so search engines are never pointed at localhost.
+ * The public address, for canonical links, the sitemap, robots.txt and links in emails.
+ * Every Netlify build (production and previews) names the atelier's own domain, so search engines
+ * only ever learn that one. NEXT_PUBLIC_SITE_URL overrides it; local builds keep localhost.
  */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.URL;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NETLIFY ? "https://svmithi.com" : undefined);
 
 const nextConfig: NextConfig = {
   ...(siteUrl ? { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } : {}),
