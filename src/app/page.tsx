@@ -12,6 +12,7 @@ import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { OnlinePreview } from "@/components/home/OnlinePreview";
 import { ProcessPreview } from "@/components/home/ProcessPreview";
 import { ClosingCta } from "@/components/home/ClosingCta";
+import { Testimonials } from "@/components/home/Testimonials";
 import { ClosingDoorway } from "@/components/home/ClosingDoorway";
 import { CtaSentence } from "@/components/home/CtaSentence";
 import { CtaRooms } from "@/components/home/CtaRooms";
@@ -42,6 +43,7 @@ export default async function HomePage() {
       <OnlinePreview />
       <div className="pt-28 md:pt-44" />
       <ProcessPreview />
+      <Testimonials />
       <div data-review-group="cta" data-review-option="story" hidden={CTA_DEFAULT !== "story"}>
         <ClosingCta picture={closing} />
       </div>
