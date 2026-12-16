@@ -8,6 +8,7 @@ import { CursorLabel } from "@/components/motion/CursorLabel";
 import { Preloader } from "@/components/layout/Preloader";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { brand, settings } from "@/content/site";
+import { services } from "@/content/services";
 import "./globals.css";
 
 /** Headings and display type. Body text is Manrope. */
@@ -35,7 +36,22 @@ export const metadata: Metadata = {
     template: `%s — ${brand.name}`,
   },
   description,
+  applicationName: brand.name,
+  keywords: [
+    brand.name,
+    ...brand.alternateNames,
+    "interior designer",
+    "residential interior design",
+    "online interior design India",
+    "home interiors",
+    "modular kitchen design",
+    "3D interior visualisation",
+  ],
+  authors: [{ name: brand.founder.name }],
+  creator: brand.name,
   alternates: { canonical: "/" },
+  // Google Search Console's HTML-tag check: set GOOGLE_SITE_VERIFICATION to the code it gives.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -43,26 +59,54 @@ export const metadata: Metadata = {
     title: `${brand.name} — ${brand.tagline}`,
     description,
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", title: `${brand.name} — ${brand.tagline}`, description },
 };
 
 export const viewport: Viewport = {
   themeColor: "#F1EDE5",
 };
 
+const site = settings.siteUrl.replace(/\/$/, "");
+
+/** What Google reads about the atelier: the website (its name in results) and the business. */
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: brand.name,
-  slogan: brand.tagline,
-  description,
-  url: settings.siteUrl,
-  logo: `${settings.siteUrl}/logo-mark.png`,
-  areaServed: { "@type": "Country", name: "India" },
-  founder: { "@type": "Person", name: brand.founder.name, jobTitle: brand.founder.title },
-  knowsAbout: ["Residential interior design", "Space planning", "3D visualisation", "Modular kitchen design", "Wardrobe design"],
-  ...(settings.email ? { email: settings.email } : {}),
-  ...(settings.phone ? { telephone: settings.phone } : {}),
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${site}/#website`,
+      name: brand.name,
+      alternateName: brand.alternateNames,
+      url: `${site}/`,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${site}/#atelier` },
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${site}/#atelier`,
+      name: brand.name,
+      alternateName: brand.alternateNames,
+      slogan: brand.tagline,
+      description,
+      url: `${site}/`,
+      logo: `${site}/logo-mark.png`,
+      image: `${site}/opengraph-image.jpg`,
+      areaServed: { "@type": "Country", name: "India" },
+      founder: { "@type": "Person", name: brand.founder.name, jobTitle: brand.founder.title },
+      knowsAbout: ["Residential interior design", "Space planning", "3D visualisation", "Modular kitchen design", "Wardrobe design"],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Interior design services",
+        itemListElement: services.map((s) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: s.title, description: s.short, url: `${site}/services#${s.slug}` },
+        })),
+      },
+      ...(settings.email ? { email: settings.email } : {}),
+      ...(settings.phone ? { telephone: settings.phone } : {}),
+      ...(settings.instagram ? { sameAs: [settings.instagram] } : {}),
+    },
+  ],
 };
 
 const headScript = `(function(){var d=document.documentElement;d.classList.add("js");try{if(location.pathname.indexOf("/owner")!==0&&!sessionStorage.getItem("mithi-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("preloading");sessionStorage.setItem("mithi-intro","1");setTimeout(function(){d.classList.remove("preloading")},4200)}}catch(e){}})()`;
