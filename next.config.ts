@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   devIndicators: false,
   partialPrefetching: true,
+  // The old Netlify address sends visitors and search engines to the atelier's own domain, path and all.
+  // Deploy previews keep their own addresses (deploy-preview-N--mithi-atelier.netlify.app).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "mithi-atelier.netlify.app" }],
+        destination: "https://svmithi.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // the owner dashboard: never indexed, framed or cached by a shared cache
   async headers() {
     return [
