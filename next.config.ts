@@ -1,9 +1,29 @@
 import type { NextConfig } from "next";
 
+/**
+ * The public address, for canonical links, the sitemap, robots.txt and links in emails.
+ * Every Netlify build (production and previews) names the atelier's own domain, so search engines
+ * only ever learn that one. NEXT_PUBLIC_SITE_URL overrides it; local builds keep localhost.
+ */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NETLIFY ? "https://svmithi.com" : undefined);
+
 const nextConfig: NextConfig = {
+  ...(siteUrl ? { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } : {}),
   cacheComponents: true,
   devIndicators: false,
   partialPrefetching: true,
+  // The old Netlify address sends visitors and search engines to the atelier's own domain, path and all.
+  // Deploy previews keep their own addresses (deploy-preview-N--mithi-atelier.netlify.app).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "mithi-atelier.netlify.app" }],
+        destination: "https://svmithi.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // the owner dashboard: never indexed, framed or cached by a shared cache
   async headers() {
     return [

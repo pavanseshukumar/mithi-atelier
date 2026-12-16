@@ -14,6 +14,8 @@ export const brand = {
   wordmarkTop: "S.V. MITHI",
   wordmarkBottom: "ATELIER",
   tagline: "Where Stories Become Spaces.",
+  /** Other ways people type the name, so a search for any of them finds the site. */
+  alternateNames: ["SV Mithi Atelier", "S V Mithi Atelier", "Mithi Atelier", "SV Mithi Interiors"],
   copyrightYear: 2026,
   founder: {
     name: "Maidhili Medidi",
@@ -27,7 +29,7 @@ export const settings = {
   phone: null as string | null, // Indian business number, +91
   whatsapp: "917659826403" as string | null, // digits only with country code, e.g. "919xxxxxxxxx"
   instagram: null as string | null, // full URL
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000", // see next.config.ts
   serviceArea: "Online interior design across India",
   locationsStatement:
     "S.V. MITHI ATELIER offers personalised interior design services across India through a collaborative online design experience. On-site assistance and execution support may be available in selected locations, depending on project requirements and local partner availability. Each project is individually assessed to determine the most suitable approach.",

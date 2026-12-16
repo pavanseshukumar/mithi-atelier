@@ -24,6 +24,10 @@ export async function generateMetadata({ params }: PageProps<"/portfolio/[slug]"
     title: p.name,
     description: p.summary ?? `${p.name} — ${p.category} by S.V. MITHI ATELIER.`,
     alternates: { canonical: `/portfolio/${p.slug}` },
+    // the project's own cover when it is a real photograph, so a shared link shows the room
+    ...(p.cover && !p.cover.placeholder
+      ? { openGraph: { type: "article", url: `/portfolio/${p.slug}`, images: [{ url: p.cover.src, alt: p.cover.alt }] } }
+      : {}),
     robots: p.status === "published" ? undefined : { index: false, follow: false },
   };
 }
