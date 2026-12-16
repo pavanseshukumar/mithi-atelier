@@ -50,18 +50,21 @@ export function useCarousel(paused = false) {
   return { track, active, setActive, edge, read, go };
 }
 
-/** The previous and next buttons; `item` names what they move through ("service", "room"). */
+/** The previous and next buttons; `item` names what they move through ("service", "room"). `tone` is the
+    background they sit on: dark (the default) or light. */
 export function CarouselButtons({
   item,
   controls,
   edge,
   go,
+  tone = "dark",
   className,
 }: {
   item: string;
   controls: string;
   edge: { start: boolean; end: boolean };
   go: (dir: 1 | -1) => void;
+  tone?: "dark" | "light";
   className?: string;
 }) {
   return (
@@ -77,7 +80,10 @@ export function CarouselButtons({
             aria-controls={controls}
             aria-label={`${dir === 1 ? "Next" : "Previous"} ${item}`}
             className={cn(
-              "grid size-11 place-items-center rounded-full border border-ivory/40 transition-[opacity,background-color,color] duration-300 active:bg-ivory active:text-espresso-deep",
+              "grid size-11 place-items-center rounded-full border transition-[opacity,background-color,color,border-color] duration-300",
+              tone === "dark"
+                ? "border-ivory/40 active:bg-ivory active:text-espresso-deep"
+                : "border-espresso/30 text-espresso hover:border-espresso hover:bg-espresso hover:text-ivory active:bg-espresso active:text-ivory",
               off && "pointer-events-none opacity-35",
             )}
           >

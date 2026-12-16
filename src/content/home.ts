@@ -58,6 +58,49 @@ export const home = {
       images.sofaSideTable,
     ],
   },
+  /**
+   * Kind words from clients. SAMPLE CONTENT: these five are stand-ins written to show the layout.
+   * While `sample` is true the section carries a "Sample" tag; replace them with real, approved
+   * words (with the client's permission to publish) and set `sample` to false.
+   */
+  testimonials: {
+    label: "Kind Words",
+    heading: "Beautiful Connections",
+    text: "Every home has a story. Hear from the people who became part of ours.",
+    sample: true,
+    items: [
+      {
+        quote: "Our apartment finally feels like us. Every corner holds something that matters to our family, and the living room has become the place everyone gathers.",
+        name: "Ananya & Rohit",
+        place: "Hyderabad",
+        project: "3BHK apartment",
+      },
+      {
+        quote: "Working online felt effortless. The 3D views showed us exactly how the light would fall, so there were no surprises when the carpenters finished.",
+        name: "Priya S.",
+        place: "Bengaluru",
+        project: "Mithi Online",
+      },
+      {
+        quote: "She listened to how we cook and live before drawing a single line. The kitchen works so well that I can't remember how we managed before.",
+        name: "Lakshmi R.",
+        place: "Visakhapatnam",
+        project: "Modular kitchen",
+      },
+      {
+        quote: "We wanted to keep my grandmother's furniture and still have a modern home. The design brought both together beautifully.",
+        name: "Karthik M.",
+        place: "Chennai",
+        project: "Home renovation",
+      },
+      {
+        quote: "Calm, thoughtful and always patient with our changes. Our bedroom is now the quietest, most restful room we have ever had.",
+        name: "Meera & Arjun",
+        place: "Pune",
+        project: "Bedroom & wardrobes",
+      },
+    ],
+  },
   /** The founder's signature line (approved), in two halves for the quote scene. Also set on About. */
   quote: {
     first: "Every place I visit leaves a little something",
